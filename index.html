@@ -47,6 +47,29 @@ main{width:100%;max-width:850px;margin:auto;padding:20px 16px;flex:1}
 textarea{flex:1;border:0;padding:10px;font-size:16px;resize:none;outline:none;min-width:0;max-height:130px}
 #send{background:#145344;color:white;border:0;border-radius:11px;padding:12px 17px;font-weight:bold}
 #send:disabled{opacity:.6}
+
+#attachButton,
+#micButton{
+ background:#eaf1ec;
+ color:#145344;
+ border:0;
+ border-radius:11px;
+ min-width:44px;
+ height:44px;
+ font-size:23px;
+ font-weight:bold;
+ flex-shrink:0;
+}
+
+#attachButton:active,
+#micButton:active{
+ background:#cfe2d5;
+}
+
+#fileStatus{
+ overflow-wrap:anywhere;
+}
+
 .composer-note{text-align:center;color:#89958e;font-size:10px;margin-top:8px}
 footer{text-align:center;color:#89958e;font-size:11px;padding:12px}
 .overlay{display:none}
@@ -109,13 +132,30 @@ main{padding:15px 12px}
  <section id="messages"></section>
 </main>
 
+
 <div class="composer-area">
  <div class="composer">
-  <textarea id="question" rows="1" placeholder="Escreve a tua mensagem..."></textarea>
+  <button type="button" id="attachButton" title="Anexar ficheiro">＋</button>
+
+  <input type="file" id="fileInput"
+   accept="image/*,.pdf,.doc,.docx,.txt"
+   hidden>
+
+  <textarea id="question" rows="1"
+   placeholder="Escreve ou fala..."></textarea>
+
+  <button type="button" id="micButton"
+   onclick="startVoiceInput()" title="Falar">🎤</button>
+
   <button id="send" onclick="sendMessage()">Enviar</button>
+ </div>
+
+ <div id="fileStatus" class="composer-note">
+  Podes falar ou anexar fotografias e documentos.
  </div>
  <div class="composer-note">Podes ouvir as respostas em voz alta.</div>
 </div>
+
 <footer>ChatGPT Moçambique • Projecto independente • Versão 0.5</footer>
 </section>
 </div>
@@ -415,6 +455,81 @@ question.addEventListener("keydown",e=>{
   sendMessage();
  }
 });
+
+// ===== MICROFONE E ANEXOS =====
+
+let voiceRecognition = null;
+let listening = false;
+
+function startVoiceInput() {
+ const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
+
+ if (!SpeechRecognition) {
+  alert("O reconhecimento de voz não está disponível neste navegador. Experimenta no Google Chrome.");
+  return;
+ }
+
+ if (listening && voiceRecognition) {
+  voiceRecognition.stop();
+  return;
+ }
+
+ voiceRecognition = new SpeechRecognition();
+ voiceRecognition.lang = "pt-PT";
+ voiceRecognition.continuous = true;
+ voiceRecognition.interimResults = true;
+
+ voiceRecognition.onstart = () => {
+  listening = true;
+  document.getElementById("micButton").textContent = "⏹";
+  document.getElementById("fileStatus").textContent = "Estou a ouvir... Fala agora.";
+ };
+
+ voiceRecognition.onresult = (event) => {
+  let transcript = "";
+
+  for (let i = event.resultIndex; i < event.results.length; i++) {
+   if (event.results[i].isFinal) {
+    transcript += event.results[i][0].transcript + " ";
+   }
+  }
+
+  if (transcript) {
+   question.value = (question.value + " " + transcript).trim();
+  }
+ };
+
+ voiceRecognition.onerror = (event) => {
+  document.getElementById("fileStatus").textContent =
+   "Não foi possível reconhecer a voz: " + event.error;
+ };
+
+ voiceRecognition.onend = () => {
+  listening = false;
+  document.getElementById("micButton").textContent = "🎤";
+  document.getElementById("fileStatus").textContent =
+   "Podes falar ou anexar fotografias e documentos.";
+ };
+
+ voiceRecognition.start();
+}
+
+// Abrir a galeria ou os ficheiros do telefone
+document.getElementById("attachButton").onclick = () => {
+ document.getElementById("fileInput").click();
+};
+
+// Mostrar o ficheiro escolhido
+document.getElementById("fileInput").onchange = (event) => {
+ const file = event.target.files[0];
+
+ if (file) {
+  document.getElementById("fileStatus").textContent =
+   "Ficheiro selecionado: " + file.name +
+   ". O envio para a IA será ligado na próxima etapa.";
+ }
+};
 
 loadHistory();
 </script>
