@@ -439,6 +439,30 @@ document.getElementById("authPassword").value="";
   }
 }
 
+async function updateAccountUI(user=null){
+  const loginForm=document.getElementById("accountLoginForm");
+  const loggedIn=document.getElementById("accountLoggedIn");
+  const emailDisplay=document.getElementById("accountUserEmail");
+
+  if(!loginForm || !loggedIn) return;
+
+  if(!user){
+    const {data,error}=await window.supabaseClient.auth.getUser();
+
+    if(error || !data.user){
+      loginForm.style.display="block";
+      loggedIn.style.display="none";
+      return;
+    }
+
+    user=data.user;
+  }
+
+  loginForm.style.display="none";
+  loggedIn.style.display="block";
+  emailDisplay.textContent=user.email || "Conta autenticada";
+}
+
 async function resetAccountPassword(){
   const email=document.getElementById("authEmail").value.trim();
   const status=document.getElementById("authStatus");
