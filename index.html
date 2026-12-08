@@ -240,6 +240,21 @@ main{padding:15px 12px}
  </div>
 </header>
 
+<div id="authPanel" style="max-width:420px;margin:20px auto;padding:18px;border:1px solid #dce3eb;border-radius:12px;background:white;color:#222;">
+  <h3>Conta ChatGPT Moçambique 🇲🇿</h3>
+  <p>Entra na tua conta ou cria uma conta nova para sincronizar as tuas conversas.</p>
+
+  <input id="authEmail" type="email" placeholder="O teu e-mail" style="width:100%;padding:12px;margin:6px 0;box-sizing:border-box;">
+
+  <input id="authPassword" type="password" placeholder="Palavra-passe" style="width:100%;padding:12px;margin:6px 0;box-sizing:border-box;">
+
+  <button type="button" onclick="registerAccount()">Criar conta</button>
+  <button type="button" onclick="loginAccount()">Entrar</button>
+  <button type="button" onclick="resetAccountPassword()">Recuperar palavra-passe</button>
+
+  <p id="authStatus" style="font-size:14px;"></p>
+</div>
+
 <div class="layout">
 <aside class="sidebar" id="sidebar">
  <button class="new-chat" onclick="newConversation()">＋ Nova conversa</button>
@@ -303,11 +318,108 @@ main{padding:15px 12px}
 </section>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 const SUPABASE_URL="https://nhabfgpffmcthgfmapwo.supabase.co";
 
 // Mantém a tua chave pública atual do Supabase nesta linha:
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_FKSB3vlYwY_WN9IXkfDmHg_ZkxpQAjU";
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+async function registerAccount(){
+  const email=document.getElementById("authEmail").value.trim();
+  const password=document.getElementById("authPassword").value;
+  const status=document.getElementById("authStatus");
+
+  if(!email || !password){
+    status.textContent="Preenche o e-mail e a palavra-passe.";
+    return;
+  }
+
+  if(password.length<6){
+    status.textContent="A palavra-passe deve ter pelo menos 6 caracteres.";
+    return;
+  }
+
+  status.textContent="A criar a tua conta...";
+
+  try{
+    const {data,error}=await supabaseClient.auth.signUp({
+      email:email,
+      password:password,
+      options:{
+        emailRedirectTo:"https://inacionunesamadeu-sudo.github.io/chatgpt-mocambique/"
+      }
+    });
+
+    if(error) throw error;
+
+    if(data.session){
+      status.textContent="Conta criada e sessão iniciada com sucesso!";
+    }else{
+      status.textContent="Conta criada! Confirma o teu e-mail para poderes entrar.";
+    }
+
+  }catch(error){
+    status.textContent="Erro: "+error.message;
+  }
+}
+
+async function loginAccount(){
+  const email=document.getElementById("authEmail").value.trim();
+  const password=document.getElementById("authPassword").value;
+  const status=document.getElementById("authStatus");
+
+  if(!email || !password){
+    status.textContent="Preenche o e-mail e a palavra-passe.";
+    return;
+  }
+
+  status.textContent="A iniciar sessão...";
+
+  try{
+    const {data,error}=await supabaseClient.auth.signInWithPassword({
+      email:email,
+      password:password
+    });
+
+    if(error) throw error;
+
+    status.textContent="Bem-vindo! Sessão iniciada com sucesso.";
+
+  }catch(error){
+    status.textContent="Erro: "+error.message;
+  }
+}
+
+async function resetAccountPassword(){
+  const email=document.getElementById("authEmail").value.trim();
+  const status=document.getElementById("authStatus");
+
+  if(!email){
+    status.textContent="Escreve primeiro o teu e-mail.";
+    return;
+  }
+
+  status.textContent="A enviar pedido...";
+
+  try{
+    const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{
+      redirectTo:"https://inacionunesamadeu-sudo.github.io/chatgpt-mocambique/"
+    });
+
+    if(error) throw error;
+
+    status.textContent="Se o endereço estiver registado, receberás instruções por e-mail.";
+
+  }catch(error){
+    status.textContent="Erro: "+error.message;
+  }
+}
 
 const question=document.getElementById("question");
 const messages=document.getElementById("messages");
