@@ -240,26 +240,35 @@ main{padding:15px 12px}
  </div>
 </header>
 
-<div id="authPanel" style="max-width:420px;margin:20px auto;padding:18px;border:1px solid #dce3eb;border-radius:12px;background:white;color:#222;">
-  <h3>Conta ChatGPT Moçambique 🇲🇿</h3>
-  <p>Entra na tua conta ou cria uma conta nova para sincronizar as tuas conversas.</p>
-
-  <input id="authEmail" type="email" placeholder="O teu e-mail" style="width:100%;padding:12px;margin:6px 0;box-sizing:border-box;">
-
-  <input id="authPassword" type="password" placeholder="Palavra-passe" style="width:100%;padding:12px;margin:6px 0;box-sizing:border-box;">
-
-  <button type="button" onclick="registerAccount()">Criar conta</button>
-  <button type="button" onclick="loginAccount()">Entrar</button>
-  <button type="button" onclick="resetAccountPassword()">Recuperar palavra-passe</button>
-
-  <p id="authStatus" style="font-size:14px;"></p>
-</div>
 
 <div class="layout">
 <aside class="sidebar" id="sidebar">
  <button class="new-chat" onclick="newConversation()">＋ Nova conversa</button>
  <input class="search-box" id="searchHistory" placeholder="🔎 Pesquisar conversas..." oninput="renderHistory()">
  <div class="sidebar-heading">HISTÓRICO</div>
+
+<div id="accountHistory" style="padding:12px;margin:10px 0;border:1px solid #dce3eb;border-radius:10px;">
+  <h3>👤 A minha conta</h3>
+
+  <div id="accountLoginForm">
+    <input id="authEmail" type="email" placeholder="O teu e-mail" style="width:100%;padding:10px;margin-bottom:8px;box-sizing:border-box;">
+
+    <input id="authPassword" type="password" placeholder="Palavra-passe" style="width:100%;padding:10px;margin-bottom:8px;box-sizing:border-box;">
+
+    <button type="button" onclick="registerAccount()">Criar conta</button>
+    <button type="button" onclick="loginAccount()">Entrar</button>
+    <button type="button" onclick="resetAccountPassword()">Recuperar palavra-passe</button>
+  </div>
+
+  <div id="accountLoggedIn" style="display:none;">
+    <p style="color:green;">● Sessão iniciada</p>
+    <p id="accountUserEmail"></p>
+    <button type="button" onclick="logoutAccount()">Terminar sessão</button>
+  </div>
+
+  <p id="authStatus"></p>
+</div>
+
  <div class="history-list" id="historyList"></div>
  <div class="sidebar-bottom"><button class="clear-history" onclick="exportHistory()">📥 Exportar backup</button>
 
@@ -325,7 +334,7 @@ const SUPABASE_URL="https://nhabfgpffmcthgfmapwo.supabase.co";
 
 // Mantém a tua chave pública atual do Supabase nesta linha:
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_FKSB3vlYwY_WN9IXkfDmHg_ZkxpQAjU";
-const supabaseClient = window.supabase.createClient(
+window.supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_PUBLISHABLE_KEY
 );
@@ -348,7 +357,7 @@ async function registerAccount(){
   status.textContent="A criar a tua conta...";
 
   try{
-    const {data,error}=await supabaseClient.auth.signUp({
+    const {data,error}=await window.supabaseClient.auth.signUp({
       email:email,
       password:password,
       options:{
@@ -369,6 +378,7 @@ async function registerAccount(){
   }
 }
 
+
 async function loginAccount(){
   const email=document.getElementById("authEmail").value.trim();
   const password=document.getElementById("authPassword").value;
@@ -382,15 +392,48 @@ async function loginAccount(){
   status.textContent="A iniciar sessão...";
 
   try{
-    const {data,error}=await supabaseClient.auth.signInWithPassword({
+    const {data,error}=await window.supabaseClient.auth.signInWithPassword({
       email:email,
       password:password
     });
 
     if(error) throw error;
 
-    status.textContent="Bem-vindo! Sessão iniciada com sucesso.";
+    status.textContent="Sessão iniciada! A recuperar conversas...";
 
+    const {data:backup,error:backupError}=await window.supabaseClient
+      .from("conversation_backups")
+      .select("conversations")
+      .eq("user_id",data.user.id)
+      .maybeSingle();
+
+    if(backupError) throw backupError;
+
+    if(backup && Array.isArray(backup.conversations)){
+      const locais=Array.isArray(conversations)?conversations:[];
+      const nuvem=backup.conversations;
+
+      const combinadas=[...locais];
+
+      nuvem.forEach(conv=>{
+        if(!combinadas.some(item=>item.id===conv.id)){
+          combinadas.push(conv);
+        }
+      });
+
+      conversations=combinadas;
+      await saveHistory();
+
+      if(typeof renderHistory==="function"){
+        renderHistory();
+      }
+
+      status.textContent="Bem-vindo! Conversas recuperadas com sucesso.";
+    }else{
+      status.textContent="Sessão iniciada! Ainda não existem conversas na nuvem.";
+    }
+await updateAccountUI(data.user);
+document.getElementById("authPassword").value="";
   }catch(error){
     status.textContent="Erro: "+error.message;
   }
@@ -408,7 +451,7 @@ async function resetAccountPassword(){
   status.textContent="A enviar pedido...";
 
   try{
-    const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{
+    const {error}=await window.supabaseClient.auth.resetPasswordForEmail(email,{
       redirectTo:"https://inacionunesamadeu-sudo.github.io/chatgpt-mocambique/"
     });
 
@@ -440,10 +483,49 @@ function loadHistory(){
  renderHistory();
 }
 
-function saveHistory(){
- try{localStorage.setItem(STORAGE_KEY,JSON.stringify(conversations))}
- catch(e){alert("Não foi possível guardar o histórico neste telefone.")}
+
+async function saveHistory(){
+  // Primeiro, guardar no telemóvel
+  try{
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(conversations)
+    );
+  }catch(e){
+    alert("Não foi possível guardar o histórico neste telefone.");
+    return;
+  }
+
+  // Depois, tentar guardar na nuvem
+  try{
+    const {data:{user},error:userError} =
+      await window.supabaseClient.auth.getUser();
+
+    if(userError || !user){
+      return;
+    }
+
+    const {error} = await window.supabaseClient
+      .from("conversation_backups")
+      .upsert({
+        user_id: user.id,
+        conversations: conversations,
+        updated_at: new Date().toISOString()
+      },{
+        onConflict: "user_id"
+      });
+
+    if(error){
+      console.error("Erro ao sincronizar:",error.message);
+    }else{
+      console.log("Conversas guardadas na nuvem!");
+    }
+
+  }catch(e){
+    console.error("Erro na sincronização:",e);
+  }
 }
+
 function exportHistory(){
  try{
   const backup={
@@ -1060,6 +1142,7 @@ document.getElementById("fileInput").onchange = (event) => {
  status.textContent = "Fotografia selecionada: " + file.name;
  status.appendChild(preview);
 };
+updateAccountUI();
 loadHistory();
 </script>
 </body>
