@@ -246,7 +246,11 @@ main{padding:15px 12px}
  <input class="search-box" id="searchHistory" placeholder="🔎 Pesquisar conversas..." oninput="renderHistory()">
  <div class="sidebar-heading">HISTÓRICO</div>
  <div class="history-list" id="historyList"></div>
- <div class="sidebar-bottom">
+ <div class="sidebar-bottom"><button class="clear-history" onclick="exportHistory()">📥 Exportar backup</button>
+
+<button class="clear-history" onclick="document.getElementById('historyBackupInput').click()">📤 Recuperar backup</button>
+
+<input type="file" id="historyBackupInput" accept=".json,application/json" style="display:none" onchange="importHistory(this.files[0]);this.value=''">
   <button class="clear-history" onclick="clearHistory()">🗑 Apagar todo o histórico</button>
   <div class="sidebar-info">ChatGPT Moçambique<br>Projecto independente • Versão 10.0</div>
  </div>
@@ -328,7 +332,77 @@ function saveHistory(){
  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(conversations))}
  catch(e){alert("Não foi possível guardar o histórico neste telefone.")}
 }
+function exportHistory(){
+ try{
+  const backup={
+   app:"ChatGPT Moçambique",
+   version:"10.0",
+   date:new Date().toISOString(),
+   conversations:conversations
+  };
 
+  const blob=new Blob(
+   [JSON.stringify(backup,null,2)],
+   {type:"application/json"}
+  );
+
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="backup-chatgpt-mocambique.json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+
+  alert("Backup criado com sucesso!");
+ }catch(e){
+  alert("Não foi possível criar o backup.");
+ }
+}
+function importHistory(file){
+ if(!file)return;
+
+ const reader=new FileReader();
+
+ reader.onload=function(){
+  try{
+   const backup=JSON.parse(reader.result);
+
+   if(
+    backup.app!=="ChatGPT Moçambique" ||
+    !Array.isArray(backup.conversations)
+   ){
+    alert("Ficheiro de backup inválido.");
+    return;
+   }
+
+   const validas=backup.conversations.filter(c=>
+    c && c.id && Array.isArray(c.messages)
+   );
+
+   if(!validas.length){
+    alert("Nenhuma conversa válida encontrada.");
+    return;
+   }
+
+   const existentes=new Set(conversations.map(c=>c.id));
+
+   const novas=validas.filter(c=>!existentes.has(c.id));
+
+   conversations=[...conversations,...novas];
+
+   saveHistory();
+   renderHistory();
+
+   alert(novas.length+" conversas recuperadas com sucesso!");
+  }catch(e){
+   alert("Erro ao recuperar o backup.");
+  }
+ };
+
+ reader.readAsText(file);
+}
 function renderHistory(){
  historyList.innerHTML="";
  const search=document.getElementById("searchHistory").value.trim().toLowerCase();
@@ -732,7 +806,10 @@ async function sendMessage(){
 
   }else{
    endpoint=SUPABASE_URL+"/functions/v1/chat-mocambique";
-   requestBody={message:text};
+   requestBody={
+ message:text,
+ history:getCurrentConversation().messages.slice(0,-1)
+};
   }
 
   const response=await fetch(endpoint,{
