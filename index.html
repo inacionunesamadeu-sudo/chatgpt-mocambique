@@ -328,7 +328,13 @@ main{padding:15px 12px}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script>
+if(window.pdfjsLib){
+ pdfjsLib.GlobalWorkerOptions.workerSrc =
+  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
 <script>
 const SUPABASE_URL="https://nhabfgpffmcthgfmapwo.supabase.co";
 
@@ -374,9 +380,29 @@ async function registerAccount(){
     }
 
   }catch(error){
-    status.textContent="Erro: "+error.message;
-  }
+
+ let mensagem="Não foi possível concluir o pedido.";
+
+ if(!navigator.onLine){
+  mensagem="Sem ligação à internet. Verifica os teus dados móveis ou Wi-Fi.";
+ }
+ else if(error.message &&
+  error.message.toLowerCase().includes("failed to fetch")){
+  mensagem="Não foi possível contactar o servidor. Tenta novamente dentro de alguns instantes.";
+ }
+ else if(error.message &&
+  error.message.toLowerCase().includes("temporariamente indisponíveis")){
+  mensagem="Os modelos de inteligência artificial estão temporariamente indisponíveis. Tenta novamente mais tarde.";
+ }
+ else if(error.message){
+  mensagem=error.message;
+ }
+
+ status.textContent="Erro: "+mensagem;
+
 }
+}  
+
 
 
 async function loginAccount(){
@@ -726,12 +752,20 @@ function suggest(text){
 }
 
 function createConversation(){
- const c={id:Date.now().toString(),title:"Nova conversa",messages:[]};
+ const c={
+  id:Date.now().toString()+"-"+Math.random().toString(36).slice(2,8),
+  title:"Nova conversa",
+  messages:[]
+ };
+
  conversations.push(c);
  currentConversationId=c.id;
+
+ saveHistory();
+ renderHistory();
+
  return c;
 }
-
 function getCurrentConversation(){
  let c=conversations.find(x=>x.id===currentConversationId);
  if(!c)c=createConversation();
@@ -813,7 +847,57 @@ function storeMessage(text,type){
 }
 
 
+
 let selectedImageFile = null;
+let selectedDocumentFile = null;
+// ===== MEMÓRIA GERAL =====
+
+const GENERAL_MEMORY_KEY = "chatMocambiqueMemory";
+
+function getGeneralMemory(){
+ try{
+  return localStorage.getItem(GENERAL_MEMORY_KEY) || "";
+ }catch(e){
+  return "";
+ }
+}
+
+
+function saveGeneralMemory(information){
+ try{
+  const memoria=getGeneralMemory();
+
+  const novaInformacao=information.trim();
+
+  if(!novaInformacao) return false;
+
+  const linhas=memoria
+   .split("\n")
+   .map(linha=>linha.replace(/^-\s*/,"").trim())
+   .filter(Boolean);
+
+  // Verificar se a informação já existe
+  const duplicada=linhas.some(linha=>
+   linha.toLowerCase()===novaInformacao.toLowerCase()
+  );
+
+  if(duplicada) return true;
+
+  linhas.push(novaInformacao);
+
+  const novaMemoria=linhas
+   .map(linha=>"- "+linha)
+   .join("\n");
+
+  localStorage.setItem(GENERAL_MEMORY_KEY,novaMemoria);
+
+  return true;
+
+ }catch(e){
+  return false;
+ }
+}
+
 function stopVoice(){
  if("speechSynthesis" in window){
   window.speechSynthesis.cancel();
@@ -929,13 +1013,108 @@ function editarImagemLocal(file, pedido){
  });
 }
 
+
+async function extrairTextoPDF(file){
+
+ if(!window.pdfjsLib){
+  throw new Error("O leitor de PDF não foi carregado.");
+ }
+
+ if(!window.Tesseract){
+  throw new Error("A biblioteca OCR não foi carregada. Verifica a ligação à internet.");
+ }
+
+ const dados=await file.arrayBuffer();
+
+ const documento=await pdfjsLib.getDocument({
+  data:dados
+ }).promise;
+
+ let texto="";
+
+ const totalPaginas=Math.min(documento.numPages,20);
+
+ for(let numero=1;numero<=totalPaginas;numero++){
+
+  const pagina=await documento.getPage(numero);
+  const conteudo=await pagina.getTextContent();
+
+  let textoPagina=conteudo.items
+   .map(item=>item.str)
+   .join(" ")
+   .trim();
+
+  // Se não houver texto, tenta reconhecer a página com OCR.
+  if(!textoPagina){
+
+   const escala=1.5;
+
+   const viewport=pagina.getViewport({
+    scale:escala
+   });
+
+   const canvas=document.createElement("canvas");
+   const contexto=canvas.getContext("2d");
+
+   canvas.width=viewport.width;
+   canvas.height=viewport.height;
+
+   await pagina.render({
+    canvasContext:contexto,
+    viewport:viewport
+   }).promise;
+
+   const resultado=await Tesseract.recognize(
+    canvas,
+    "por+eng"
+   );
+
+   textoPagina=resultado.data.text || "";
+
+   canvas.width=0;
+   canvas.height=0;
+  }
+
+  texto+="\n\nPágina "+numero+":\n"+textoPagina;
+
+  if(texto.length>=25000){
+   texto=texto.substring(0,25000);
+   break;
+  }
+ }
+
+ return texto;
+}
+
+async function extrairTextoWord(file){
+
+ if(!window.mammoth){
+  throw new Error("O leitor de documentos Word não foi carregado. Verifica a ligação à internet.");
+ }
+
+ const dados=await file.arrayBuffer();
+
+ const resultado=await mammoth.extractRawText({
+  arrayBuffer:dados
+ });
+
+ const texto=resultado.value.trim();
+
+ if(!texto){
+  throw new Error("Não foi encontrado texto neste documento Word.");
+ }
+
+ return texto.substring(0,25000);
+}
+let ultimaTentativaFalhada = null;
+let repetirPedido = false;
 async function sendMessage(){
  
  const text = question.value.trim();
- const imageFile = selectedImageFile;
+const imageFile = selectedImageFile;
+const documentFile = selectedDocumentFile;
 
- if((!text && !imageFile) || sendButton.disabled) return;
-
+if((!text && !imageFile && !documentFile) || sendButton.disabled) return;
  
 
  if(imageFile && !imageFile.type.startsWith("image/")){
@@ -977,15 +1156,114 @@ async function sendMessage(){
  document.getElementById("suggestions").style.display="none";
 
  const userMessage = imageFile
-  ? (text || "Analisa esta fotografia.") + " [Imagem: " + imageFile.name + "]"
-  : text;
+ ? (text || "Analisa esta fotografia.") + " [Imagem: " + imageFile.name + "]"
+ : documentFile
+ ? (text || "Analisa este documento PDF.") + " [PDF: " + documentFile.name + "]"
+ : text;
 
+ if(!repetirPedido){
  addMessage(userMessage,"user");
  storeMessage(userMessage,"user");
+}
+
+repetirPedido=false;
+
+ // ===== GESTÃO DA MEMÓRIA GERAL =====
+
+if(!imageFile){
+
+ const comando=text.trim();
+
+ // Consultar memória
+ if(/^mostra(r)? (a )?minha memória$/i.test(comando)){
+
+  const memoria=getGeneralMemory();
+
+  const resposta=memoria
+   ? "Estas são as informações guardadas na tua memória:\n"+memoria
+   : "Ainda não existem informações guardadas na memória.";
+
+  addMessage(resposta,"bot");
+  storeMessage(resposta,"bot");
+  question.value="";
+  return;
+ }
+
+ // Apagar uma informação específica
+ const pedidoEsquecer=comando.match(
+  /^(esquece|esqueça|remove da memória|apaga da memória)\s*[:,-]?\s*(.+)$/i
+ );
+
+ if(pedidoEsquecer){
+
+  const alvo=pedidoEsquecer[2].trim().toLowerCase();
+  const memoria=getGeneralMemory();
+
+  const linhas=memoria.split("\n");
+
+  const restantes=linhas.filter(linha=>
+   linha.replace(/^-\s*/,"").trim().toLowerCase()!==alvo
+  );
+
+  if(restantes.length===linhas.length){
+   addMessage("Não encontrei essa informação na memória.","bot");
+   storeMessage("Não encontrei essa informação na memória.","bot");
+  }else{
+   localStorage.setItem(GENERAL_MEMORY_KEY,restantes.join("\n"));
+   addMessage("Essa informação foi retirada da memória.","bot");
+   storeMessage("Essa informação foi retirada da memória.","bot");
+  }
+
+  question.value="";
+  return;
+ }
+
+ // Apagar memória
+ if(/^apaga(r)? (a )?minha memória$/i.test(comando)){
+
+  if(confirm("Tens a certeza de que queres apagar toda a memória guardada?")){
+
+   localStorage.removeItem(GENERAL_MEMORY_KEY);
+
+   const resposta="A memória geral foi apagada deste telemóvel.";
+   addMessage(resposta,"bot");
+   storeMessage(resposta,"bot");
+
+  }else{
+   addMessage("A memória continua guardada.","bot");
+  }
+
+  question.value="";
+  return;
+ }
+
+ // Guardar memória
+ const pedidoMemoria=comando.match(
+  /^(lembra-te de|lembre-se de|guarda na memória|guarde na memória)\s*[:,-]?\s*(.+)$/i
+ );
+
+ if(pedidoMemoria){
+
+  const informacao=pedidoMemoria[2].trim();
+
+  if(informacao && saveGeneralMemory(informacao)){
+   const resposta="Informação guardada na memória deste telemóvel: "+informacao;
+   addMessage(resposta,"bot");
+   storeMessage(resposta,"bot");
+  }else{
+   addMessage("Não foi possível guardar essa informação.","bot");
+   storeMessage("Não foi possível guardar essa informação.","bot");
+  }
+
+  question.value="";
+  return;
+ }
+}
 
  question.value="";
- selectedImageFile=null;
- document.getElementById("fileInput").value="";
+selectedImageFile=null;
+selectedDocumentFile=null;
+document.getElementById("fileInput").value="";
  document.getElementById("fileStatus").textContent="";
 
  sendButton.disabled=true;
@@ -993,42 +1271,88 @@ async function sendMessage(){
  const waiting=document.createElement("div");
  waiting.className="message bot";
  waiting.textContent=imageFile
-  ? "A analisar a fotografia..."
-  : "Aguarda, estou a preparar a resposta...";
+ ? "A analisar a fotografia..."
+ : documentFile
+ ? "A ler e analisar o documento PDF..."
+ : "Aguarda, estou a preparar a resposta...";
  messages.appendChild(waiting);
 
  try{
   let endpoint;
   let requestBody;
 
-  if(imageFile){
-   const base64 = await new Promise((resolve,reject)=>{
-    const reader=new FileReader();
-    reader.onload=()=>{
-     const data=String(reader.result);
-     resolve(data.split(",")[1]);
-    };
-    reader.onerror=()=>reject(new Error("Não foi possível ler a fotografia."));
-    reader.readAsDataURL(imageFile);
-   });
+  
+if(imageFile){
 
-   endpoint=SUPABASE_URL+"/functions/v1/smooth-responder";
+ const base64 = await new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>{
+   const data=String(reader.result);
+   resolve(data.split(",")[1]);
+  };
+  reader.onerror=()=>reject(new Error("Não foi possível ler a fotografia."));
+  reader.readAsDataURL(imageFile);
+ });
 
-   requestBody={
-    message:text || "Analisa esta imagem em português.",
-    image:{
-     mimeType:imageFile.type,
-     data:base64
-    }
-   };
+ endpoint=SUPABASE_URL+"/functions/v1/smooth-responder";
 
-  }else{
-   endpoint=SUPABASE_URL+"/functions/v1/chat-mocambique";
-   requestBody={
- message:text,
- history:getCurrentConversation().messages.slice(0,-1)
-};
+ requestBody={
+  message:text || "Analisa esta imagem em português.",
+  image:{
+   mimeType:imageFile.type,
+   data:base64
   }
+ };
+
+
+}else if(documentFile){
+
+ const isWord=documentFile.name.toLowerCase().endsWith(".docx");
+
+ const textoDocumento=isWord
+  ? await extrairTextoWord(documentFile)
+  : await extrairTextoPDF(documentFile);
+
+ if(!textoDocumento.trim()){
+  throw new Error("Não foi encontrado texto neste documento.");
+ }
+
+ endpoint=SUPABASE_URL+"/functions/v1/chat-mocambique";
+
+ const mensagensAnteriores=getCurrentConversation().messages
+  .slice(0,-1)
+  .slice(-15);
+
+ const memoria=getGeneralMemory();
+
+ requestBody={
+  message:
+   (memoria
+    ? "MEMÓRIA GERAL DO UTILIZADOR:\n"+memoria+"\n\n"
+    : "")
+   +"O utilizador enviou o seguinte documento: "+documentFile.name
+   +"\n\nPEDIDO DO UTILIZADOR:\n"+(text || "Analisa e resume este documento.")
+   +"\n\nCONTEÚDO EXTRAÍDO DO DOCUMENTO:\n"+textoDocumento,
+  history:mensagensAnteriores
+ };
+
+}else{
+
+ endpoint=SUPABASE_URL+"/functions/v1/chat-mocambique";
+
+ const mensagensAnteriores=getCurrentConversation().messages
+  .slice(0,-1)
+  .slice(-15);
+
+ requestBody={
+  message:getGeneralMemory()
+   ? "MEMÓRIA GERAL DO UTILIZADOR:\n"+getGeneralMemory()
+     +"\n\nPEDIDO ATUAL:\n"+text
+   : text,
+  history:mensagensAnteriores
+ };
+
+}
 
   const response=await fetch(endpoint,{
    method:"POST",
@@ -1059,10 +1383,32 @@ async function sendMessage(){
  }catch(error){
   waiting.remove();
 
+  ultimaTentativaFalhada = {
+   text: text,
+   imageFile: imageFile,
+   documentFile: documentFile
+  };
+
   const errorText="Não consegui concluir o pedido. Erro: "+error.message;
   addMessage(errorText,"bot");
-  storeMessage(errorText,"bot");
 
+  const retryButton=document.createElement("button");
+  retryButton.textContent="🔄 Tentar novamente";
+  retryButton.onclick=()=>{
+   if(!ultimaTentativaFalhada) return;
+
+   question.value=ultimaTentativaFalhada.text;
+   selectedImageFile=ultimaTentativaFalhada.imageFile;
+   selectedDocumentFile=ultimaTentativaFalhada.documentFile;
+
+   ultimaTentativaFalhada=null;
+   repetirPedido=true;
+
+   sendMessage();
+};
+
+  messages.appendChild(retryButton);
+  storeMessage(errorText,"bot");
  }finally{
   sendButton.disabled=false;
   question.focus();
@@ -1141,30 +1487,55 @@ document.getElementById("attachButton").onclick = () => {
 };
 // Mostrar o ficheiro escolhido
 document.getElementById("fileInput").onchange = (event) => {
- const file = event.target.files[0];
 
+ const file = event.target.files[0];
  if(!file) return;
 
- if(!file.type.startsWith("image/")){
-  selectedImageFile=null;
-  document.getElementById("fileStatus").textContent =
-   "Por enquanto, seleciona uma fotografia.";
+ const status = document.getElementById("fileStatus");
+ status.innerHTML = "";
+
+ selectedImageFile = null;
+ selectedDocumentFile = null;
+
+ if(file.type.startsWith("image/")){
+
+  selectedImageFile = file;
+
+  const preview = document.createElement("img");
+  preview.src = URL.createObjectURL(file);
+  preview.style.maxWidth = "180px";
+  preview.style.maxHeight = "180px";
+  preview.style.borderRadius = "10px";
+  preview.style.display = "block";
+  preview.style.marginTop = "8px";
+
+  status.textContent = "Fotografia selecionada: " + file.name;
+  status.appendChild(preview);
   return;
  }
 
- selectedImageFile=file;
+ const nomeArquivo=file.name.toLowerCase();
 
- const preview = document.createElement("img");
- preview.src = URL.createObjectURL(file);
- preview.style.maxWidth = "180px";
- preview.style.maxHeight = "180px";
- preview.style.borderRadius = "10px";
- preview.style.display = "block";
- preview.style.marginTop = "8px";
+if(
+ file.type === "application/pdf" ||
+ nomeArquivo.endsWith(".pdf") ||
+ file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
+ nomeArquivo.endsWith(".docx")
+){
 
- const status = document.getElementById("fileStatus");
- status.textContent = "Fotografia selecionada: " + file.name;
- status.appendChild(preview);
+  if(file.size > 10 * 1024 * 1024){
+   status.textContent = "O PDF deve ter menos de 10 MB.";
+   event.target.value = "";
+   return;
+  }
+
+  selectedDocumentFile = file;
+  status.textContent = "Documento PDF selecionado: " + file.name;
+  return;
+ }
+
+ status.textContent = "Seleciona uma fotografia ou um PDF.";
+ event.target.value = "";
 };
 updateAccountUI();
 loadHistory();
