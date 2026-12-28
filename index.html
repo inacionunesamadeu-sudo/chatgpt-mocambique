@@ -334,7 +334,8 @@ if(window.pdfjsLib){
   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 }
 </script>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script><script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 const SUPABASE_URL="https://nhabfgpffmcthgfmapwo.supabase.co";
 
@@ -1108,6 +1109,358 @@ async function extrairTextoWord(file){
 }
 let ultimaTentativaFalhada = null;
 let repetirPedido = false;
+
+// ========================================
+// EDITOR INTELIGENTE DE PDF E WORD
+// ========================================
+
+function pedidoEhEdicao(texto){
+ return /altera|alterar|edita|editar|substitui|substituir|corrige|corrigir|actualiza|atualiza|modifica|modificar/i.test(texto);
+}
+
+// ANALISAR DOCUMENTO E PREPARAR ALTERAÇÕES
+async function analisarEdicaoDocumento(file,pedido){
+
+ const word=file.name.toLowerCase().endsWith(".docx");
+
+ const conteudo=word
+  ? await extrairTextoWord(file)
+  : await extrairTextoPDF(file);
+
+ const instrucao=`
+Analisa o documento e identifica apenas as alterações
+exactamente solicitadas pelo utilizador.
+
+Não inventes valores.
+Não alteres campos não solicitados.
+Não executes as alterações.
+
+Devolve exclusivamente JSON válido:
+
+{
+ "changes":[
+  {
+   "oldText":"texto exacto encontrado",
+   "newText":"novo texto"
+  }
+ ]
+}
+
+Se não conseguires identificar o texto exacto:
+{"changes":[]}
+
+PEDIDO:
+${pedido}
+
+DOCUMENTO:
+${conteudo}
+`;
+
+ const response=await fetch(
+  SUPABASE_URL+"/functions/v1/chat-mocambique",
+  {
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json",
+    "apikey":SUPABASE_PUBLISHABLE_KEY,
+    "Authorization":"Bearer "+SUPABASE_PUBLISHABLE_KEY
+   },
+   body:JSON.stringify({
+    message:instrucao,
+    history:[]
+   })
+  }
+ );
+
+ const result=await response.json();
+
+ if(!response.ok){
+  throw new Error(result.error || "Erro na análise.");
+ }
+
+ let resposta=(result.reply || "").trim();
+
+ resposta=resposta
+  .replace(/^```json/i,"")
+  .replace(/^```/,"")
+  .replace(/```$/,"")
+  .trim();
+
+ const dados=JSON.parse(resposta);
+
+ if(!Array.isArray(dados.changes)){
+  throw new Error("Resposta de análise inválida.");
+ }
+
+ return dados.changes;
+}
+
+// MOSTRAR PROPOSTA E PEDIR CONFIRMAÇÃO
+function mostrarPropostaEdicao(changes,file){
+
+ const area=document.createElement("div");
+ area.className="message bot";
+
+ const titulo=document.createElement("h3");
+ titulo.textContent="Pré-visualização das alterações";
+ area.appendChild(titulo);
+
+ if(!changes.length){
+  area.appendChild(document.createTextNode(
+   "Não foi possível localizar os campos com segurança."
+  ));
+  messages.appendChild(area);
+  return;
+ }
+
+ changes.forEach(item=>{
+
+  const bloco=document.createElement("div");
+  bloco.style.cssText=
+   "padding:10px;margin:10px 0;border:1px solid #aaa;border-radius:8px;";
+
+  const antigo=document.createElement("p");
+  antigo.textContent="Original: "+item.oldText;
+
+  const novo=document.createElement("p");
+  novo.textContent="Novo: "+item.newText;
+
+  bloco.appendChild(antigo);
+  bloco.appendChild(novo);
+  area.appendChild(bloco);
+ });
+
+ const aviso=document.createElement("p");
+ aviso.textContent=
+  "O original será preservado. Será criada uma cópia alterada.";
+
+ area.appendChild(aviso);
+
+ const confirmar=document.createElement("button");
+ confirmar.textContent="Confirmar e gerar cópia";
+
+ confirmar.onclick=async()=>{
+
+  confirmar.disabled=true;
+
+  try{
+
+   const word=file.name.toLowerCase().endsWith(".docx");
+
+   const blob=word
+    ? await editarWordDocumento(file,changes)
+    : await editarPDFDocumento(file,changes);
+
+   descarregarDocumento(blob,file.name);
+
+   aviso.textContent="Cópia gerada com sucesso.";
+
+  }catch(error){
+
+   aviso.textContent="Erro: "+error.message;
+   confirmar.disabled=false;
+  }
+ };
+
+ const cancelar=document.createElement("button");
+ cancelar.textContent="Cancelar";
+ cancelar.style.marginLeft="8px";
+
+ cancelar.onclick=()=>area.remove();
+
+ area.appendChild(confirmar);
+ area.appendChild(cancelar);
+
+ messages.appendChild(area);
+}
+
+// DESCARREGAR CÓPIA
+function descarregarDocumento(blob,nome){
+
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement("a");
+
+ const base=nome.replace(/\.(pdf|docx)$/i,"");
+
+ link.href=url;
+ link.download=base+"_EDITADO."+
+  (nome.toLowerCase().endsWith(".docx")?"docx":"pdf");
+
+ document.body.appendChild(link);
+ link.click();
+ link.remove();
+
+ setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+
+// ========================================
+// EDITAR PDF DIGITAL
+// ========================================
+
+async function editarPDFDocumento(file,changes){
+
+ if(!window.PDFLib){
+  throw new Error("Biblioteca PDF não carregada.");
+ }
+
+ const bytes=await file.arrayBuffer();
+
+ const pdf=await PDFLib.PDFDocument.load(bytes);
+
+ const documento=await pdfjsLib.getDocument({
+  data:bytes.slice(0)
+ }).promise;
+
+ const fonte=await pdf.embedFont(
+  PDFLib.StandardFonts.Helvetica
+ );
+
+ const usados=new Set();
+
+ for(const change of changes){
+
+  let encontrado=null;
+
+  for(let p=1;p<=documento.numPages;p++){
+
+   const pagina=await documento.getPage(p);
+   const conteudo=await pagina.getTextContent();
+
+   const correspondencias=conteudo.items.filter(item=>
+    item.str.trim()===change.oldText.trim()
+   );
+
+   if(correspondencias.length>1){
+    throw new Error("Texto repetido no PDF: "+change.oldText);
+   }
+
+   if(correspondencias.length===1){
+    const chave=p+":"+change.oldText;
+
+    if(usados.has(chave)){
+     throw new Error("Alteração duplicada.");
+    }
+
+    encontrado={
+     pagina:p,
+     item:correspondencias[0],
+     chave
+    };
+
+    break;
+   }
+  }
+
+  if(!encontrado){
+   throw new Error("Texto não localizado exactamente: "+change.oldText);
+  }
+
+  usados.add(encontrado.chave);
+
+  const paginaPDF=pdf.getPage(encontrado.pagina-1);
+  const paginaOriginal=await documento.getPage(encontrado.pagina);
+  const item=encontrado.item;
+
+  const x=item.transform[4];
+  const y=item.transform[5];
+
+  const altura=Math.max(
+   8,
+   Math.hypot(item.transform[2],item.transform[3])
+  );
+
+  const largura=Math.max(item.width,20);
+  const posicaoY=paginaPDF.getHeight()-y;
+
+  paginaPDF.drawRectangle({
+   x:x-1,
+   y:posicaoY-altura-2,
+   width:largura+3,
+   height:altura+4,
+   color:PDFLib.rgb(1,1,1)
+  });
+
+  const tamanho=Math.min(altura,12);
+
+  paginaPDF.drawText(change.newText,{
+   x,
+   y:posicaoY-tamanho,
+   size:tamanho,
+   font:fonte,
+   color:PDFLib.rgb(0,0,0),
+   maxWidth:largura
+  });
+ }
+
+ const resultado=await pdf.save();
+
+ return new Blob([resultado],{
+  type:"application/pdf"
+ });
+}
+
+// ========================================
+// EDITAR WORD DOCX
+// ========================================
+
+async function editarWordDocumento(file,changes){
+
+ if(!window.JSZip){
+  throw new Error("Biblioteca JSZip não carregada.");
+ }
+
+ const zip=await JSZip.loadAsync(file);
+
+ const ficheiros=Object.keys(zip.files).filter(nome=>
+  /^word\/(document|header\d*|footer\d*|footnotes|endnotes)\.xml$/.test(nome)
+ );
+
+ const escapeXML=valor=>valor
+  .replace(/&/g,"&amp;")
+  .replace(/</g,"&lt;")
+  .replace(/>/g,"&gt;")
+  .replace(/"/g,"&quot;")
+  .replace(/'/g,"&apos;");
+
+ for(const change of changes){
+
+  const antigo=escapeXML(change.oldText);
+  const novo=escapeXML(change.newText);
+
+  let total=0;
+
+  for(const nome of ficheiros){
+
+   let xml=await zip.file(nome).async("string");
+
+   const ocorrencias=xml.split(antigo).length-1;
+
+   if(ocorrencias>0){
+
+    if(ocorrencias!==1 || total>0){
+     throw new Error("Texto repetido ou ambíguo no Word.");
+    }
+
+    xml=xml.replace(antigo,novo);
+    zip.file(nome,xml);
+    total+=ocorrencias;
+   }
+  }
+
+  if(total!==1){
+   throw new Error(
+    "Texto não encontrado numa sequência única do Word: "+
+    change.oldText
+   );
+  }
+ }
+
+ return await zip.generateAsync({
+  type:"blob",
+  mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+ });
+}
+
 async function sendMessage(){
  
  const text = question.value.trim();
@@ -1306,7 +1659,21 @@ if(imageFile){
 
 
 }else if(documentFile){
+ if(pedidoEhEdicao(text)){
 
+  waiting.textContent="A analisar as alterações solicitadas...";
+
+  const changes=await analisarEdicaoDocumento(
+   documentFile,
+   text
+  );
+
+  waiting.remove();
+
+  mostrarPropostaEdicao(changes,documentFile);
+
+  return;
+ }
  const isWord=documentFile.name.toLowerCase().endsWith(".docx");
 
  const textoDocumento=isWord
