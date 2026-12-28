@@ -1539,6 +1539,259 @@ if(
 };
 updateAccountUI();
 loadHistory();
+
+// EDITOR DE DOCUMENTOS WORD - VERSÃO MELHORADA
+(function () {
+  const botao = document.createElement("button");
+
+  botao.textContent = "📝 Editar documento Word";
+
+  botao.style.cssText = `
+    display:block;
+    width:100%;
+    padding:14px;
+    margin:15px 0;
+    background:#0878df;
+    color:white;
+    border:0;
+    border-radius:10px;
+    font-size:16px;
+    cursor:pointer;
+  `;
+
+  const ficheiro = document.createElement("input");
+  ficheiro.type = "file";
+  ficheiro.accept = ".docx";
+  ficheiro.style.display = "none";
+
+  document.body.appendChild(botao);
+  document.body.appendChild(ficheiro);
+
+  botao.onclick = () => ficheiro.click();
+
+  function definirTexto(no, valor) {
+    no.textContent = valor;
+
+    const espaco = "http://www.w3.org/XML/1998/namespace";
+
+    if (/^\s|\s$/.test(valor)) {
+      no.setAttributeNS(espaco, "xml:space", "preserve");
+    } else {
+      no.removeAttributeNS(espaco, "space");
+    }
+  }
+
+  function substituirNoParagrafo(paragrafo, procurar, novoTexto) {
+    const nos = Array.from(
+      paragrafo.getElementsByTagNameNS("*", "t")
+    );
+
+    const partes = [];
+    let textoCompleto = "";
+    let posicao = 0;
+
+    nos.forEach(no => {
+      const texto = no.textContent || "";
+
+      if (texto.length > 0) {
+        partes.push({
+          no,
+          inicio: posicao,
+          fim: posicao + texto.length
+        });
+
+        textoCompleto += texto;
+        posicao += texto.length;
+      }
+    });
+
+    if (!textoCompleto.includes(procurar)) return 0;
+
+    const ocorrencias = [];
+    let indice = 0;
+
+    while ((indice = textoCompleto.indexOf(procurar, indice)) !== -1) {
+      ocorrencias.push(indice);
+      indice += procurar.length;
+    }
+
+    for (let k = ocorrencias.length - 1; k >= 0; k--) {
+      const inicio = ocorrencias[k];
+      const fim = inicio + procurar.length;
+
+      const primeiro = partes.find(p =>
+        inicio >= p.inicio && inicio < p.fim
+      );
+
+      const ultimo = partes.find(p =>
+        fim - 1 >= p.inicio && fim - 1 < p.fim
+      );
+
+      if (!primeiro || !ultimo) continue;
+
+      const textoPrimeiro = primeiro.no.textContent;
+      const textoUltimo = ultimo.no.textContent;
+
+      const inicioLocal = inicio - primeiro.inicio;
+      const fimLocal = fim - ultimo.inicio;
+
+      if (primeiro === ultimo) {
+        definirTexto(
+          primeiro.no,
+          textoPrimeiro.slice(0, inicioLocal) +
+          novoTexto +
+          textoPrimeiro.slice(fimLocal)
+        );
+      } else {
+        definirTexto(
+          primeiro.no,
+          textoPrimeiro.slice(0, inicioLocal) + novoTexto
+        );
+
+        for (const parte of partes) {
+          if (
+            parte.inicio > primeiro.inicio &&
+            parte.inicio < ultimo.inicio
+          ) {
+            definirTexto(parte.no, "");
+          }
+        }
+
+        definirTexto(
+          ultimo.no,
+          textoUltimo.slice(fimLocal)
+        );
+      }
+    }
+
+    return ocorrencias.length;
+  }
+
+  ficheiro.onchange = async function () {
+    const file = ficheiro.files[0];
+
+    if (!file) return;
+
+    try {
+      if (!window.JSZip) {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+
+          script.src =
+            "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
+
+          script.onload = resolve;
+          script.onerror = reject;
+
+          document.head.appendChild(script);
+        });
+      }
+
+      const procurar = prompt(
+        "Escreve o texto que queres localizar:"
+      );
+
+      if (procurar === null || procurar.length === 0) return;
+
+      const novoTexto = prompt(
+        "Escreve o novo texto:"
+      );
+
+      if (novoTexto === null) return;
+
+      const zip = await JSZip.loadAsync(file);
+
+      let alteracoes = 0;
+      let ficheirosProcessados = 0;
+
+      for (const nome of Object.keys(zip.files)) {
+        if (!/^word\/.*\.xml$/i.test(nome)) continue;
+
+        if (zip.files[nome].dir) continue;
+
+        const xml = await zip.files[nome].async("string");
+
+        const documento = new DOMParser().parseFromString(
+          xml,
+          "application/xml"
+        );
+
+        if (documento.getElementsByTagName("parsererror").length) {
+          throw new Error("XML inválido no documento.");
+        }
+
+        const paragrafos = Array.from(
+          documento.getElementsByTagNameNS("*", "p")
+        );
+
+        let alteracoesFicheiro = 0;
+
+        paragrafos.forEach(paragrafo => {
+          alteracoesFicheiro += substituirNoParagrafo(
+            paragrafo,
+            procurar,
+            novoTexto
+          );
+        });
+
+        if (alteracoesFicheiro > 0) {
+          zip.file(
+            nome,
+            new XMLSerializer().serializeToString(documento)
+          );
+
+          alteracoes += alteracoesFicheiro;
+          ficheirosProcessados++;
+        }
+      }
+
+      if (alteracoes === 0) {
+        alert(
+          "Texto não encontrado. O documento original permanece intacto."
+        );
+        return;
+      }
+
+      const resultado = await zip.generateAsync({
+        type: "blob",
+        mimeType:
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      });
+
+      const url = URL.createObjectURL(resultado);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download =
+        file.name.replace(/\.docx$/i, "") + "-editado.docx";
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+
+      alert(
+        "Edição concluída!\n\n" +
+        "Substituições: " + alteracoes +
+        "\nFicheiros internos alterados: " + ficheirosProcessados +
+        "\n\nO documento original não foi substituído."
+      );
+
+    } catch (erro) {
+      console.error("Erro no editor Word:", erro);
+
+      alert(
+        "Não foi possível editar este documento Word. " +
+        "Verifica se o ficheiro DOCX é válido."
+      );
+
+    } finally {
+      ficheiro.value = "";
+    }
+  };
+})();
+
 </script>
 </body>
 </html>
