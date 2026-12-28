@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt">
 <head>
@@ -31,119 +32,200 @@ header{
 .menu-btn{background:none;border:0;color:white;font-size:25px}
 .header-logo{font-size:25px}
 .header-title{font-size:17px;font-weight:bold}
-.header-subtitle{font-size:11px;color:#e0edff;margin-top:3px}
+.header-subtitle{
+ font-size:11px;
+ color:#e0edff;
+ margin-top:3px;
+}
 .layout{display:flex;min-height:calc(100vh - 62px)}
 .sidebar{
- width:280px;flex-shrink:0;background:#edf4ff;
- border-right:1px solid #d5e4f7;padding:15px;
- display:flex;flex-direction:column;gap:12px;
+ width:280px;
+ flex-shrink:0;
+ background:#edf4ff;
+ border-right:1px solid #d5e4f7;
+ padding:15px;
+ display:flex;
+ flex-direction:column;
+ gap:12px;
 }
 .new-chat{
- padding:13px;background:linear-gradient(135deg,#0755ad,#1688ed);
- color:white;border:0;border-radius:12px;font-weight:bold;text-align:left;
+ padding:13px;
+ background:linear-gradient(135deg,#0755ad,#1688ed);
+ color:white;
+ border:0;
+ border-radius:12px;
+ font-weight:bold;
+ text-align:left;
+ box-shadow:0 3px 9px #0755ad25;
+}
+.new-chat:hover{
+ background:linear-gradient(135deg,#06458f,#0874d1);
 }
 .search-box{padding:11px;border:1px solid #d0ddd4;border-radius:10px;font-size:14px}
 .sidebar-heading{font-size:12px;color:#718078;font-weight:bold}
 .history-list{display:flex;flex-direction:column;gap:6px;overflow-y:auto;max-height:55vh}
 .history-item{display:flex;align-items:center;gap:4px}
 .open-history{
- flex:1;min-width:0;text-align:left;background:transparent;border:0;
- border-radius:9px;padding:11px 8px;color:#17365f;
- overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;
+ flex:1;
+ min-width:0;
+ text-align:left;
+ background:transparent;
+ border:0;
+ border-radius:9px;
+ padding:11px 8px;
+ color:#17365f;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+ font-size:13px;
 }
 .history-action{border:0;background:transparent;padding:7px 5px;border-radius:7px}
 .empty-history{color:#89958e;font-size:13px;padding:8px}
 .sidebar-bottom{margin-top:auto;border-top:1px solid #d5e1d8;padding-top:12px}
-.clear-history{
- width:100%;padding:10px;margin-top:5px;border:0;border-radius:9px;
- background:#fff0f0;color:#a32c2c;font-weight:bold;
-}
+.clear-history{width:100%;padding:10px;border:0;border-radius:9px;background:#fff0f0;color:#a32c2c;font-weight:bold}
 .sidebar-info{text-align:center;color:#89958e;font-size:11px;margin-top:10px}
-.main-area{
- flex:1;min-width:0;display:flex;flex-direction:column;
- min-height:calc(100vh - 62px);
-}
+.main-area{flex:1;min-width:0;display:flex;flex-direction:column;min-height:calc(100vh - 62px)}
 main{width:100%;max-width:850px;margin:auto;padding:20px 16px;flex:1}
 .welcome{text-align:center;margin:55px 0 30px}
-.welcome h1{font-size:29px;color:#0755ad;font-weight:bold;letter-spacing:-.5px}
+.welcome h1{
+ font-size:29px;
+ color:#0755ad;
+ font-weight:bold;
+ letter-spacing:-0.5px;
+}
 .welcome p{color:#718078;line-height:1.6}
 .suggestions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:25px 0}
 .suggestions button{
- background:white;border:1px solid #d5e4f7;border-radius:14px;
- padding:16px;text-align:left;color:#0755ad;font-weight:bold;
+ background:white;
+ border:1px solid #d5e4f7;
+ border-radius:14px;
+ padding:16px;
+ text-align:left;
+ color:#0755ad;
+ font-weight:bold;
  box-shadow:0 3px 10px #0755ad0c;
 }
-.suggestions button:hover{border-color:#1688ed;background:#f2f7ff}
+.suggestions button:hover{
+ border-color:#1688ed;
+ background:#f2f7ff;
+ transform:translateY(-2px);
+ transition:0.2s;
+}
 #messages{display:flex;flex-direction:column;gap:15px;margin-bottom:20px}
 .message{
- padding:15px 17px;border-radius:16px;line-height:1.7;
- max-width:94%;overflow-wrap:anywhere;font-size:15px;
+ padding:15px 17px;
+ border-radius:16px;
+ line-height:1.7;
  white-space:pre-wrap;
+ max-width:94%;
+ overflow-wrap:anywhere;
+ font-size:15px;
 }
-.user{background:#dceaff;align-self:flex-end;border-bottom-right-radius:4px}
+.user{
+ background:#dceaff;
+ align-self:flex-end;
+ border-bottom-right-radius:4px;
+}
+
 .bot{
- background:white;border:1px solid #dce8f7;align-self:flex-start;
- border-bottom-left-radius:4px;box-shadow:0 2px 8px #0755ad0a;
+ background:white;
+ border:1px solid #dce8f7;
+ align-self:flex-start;
+ border-bottom-left-radius:4px;
+ box-shadow:0 2px 8px #0755ad0a;
 }
 .message-tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .message-tools button{
- border:1px solid #d5e4f7;background:#edf4ff;color:#0755ad;
- border-radius:9px;padding:7px 10px;font-size:12px;
+ border:1px solid #d5e4f7;
+ background:#edf4ff;
+ color:#0755ad;
+ border-radius:9px;
+ padding:7px 10px;
+ font-size:12px;
 }
-.composer-area{position:sticky;bottom:0;background:#f2f6fc;padding:12px 16px 15px}
+.composer-area{
+ position:sticky;
+ bottom:0;
+ background:#f2f6fc;
+ padding:12px 16px 15px;
+}
 .composer{
- max-width:850px;margin:auto;display:flex;gap:9px;background:white;
- border:1px solid #c9dcf5;border-radius:16px;padding:7px;
+ max-width:850px;
+ margin:auto;
+ display:flex;
+ gap:9px;
+ background:white;
+ border:1px solid #c9dcf5;
+ border-radius:16px;
+ padding:7px;
  box-shadow:0 3px 14px #0755ad12;
 }
 textarea{
- flex:1;border:0;padding:10px;font-size:16px;resize:none;outline:none;
- min-width:0;max-height:130px;color:#17233b;background:white;
+ flex:1;
+ border:0;
+ padding:10px;
+ font-size:16px;
+ resize:none;
+ outline:none;
+ min-width:0;
+ max-height:130px;
+ color:#17233b;
+ background:white;
 }
 #send{
- background:linear-gradient(135deg,#0755ad,#1688ed);color:white;
- border:0;border-radius:11px;padding:12px 17px;font-weight:bold;
+ background:linear-gradient(135deg,#0755ad,#1688ed);
+ color:white;
+ border:0;
+ border-radius:11px;
+ padding:12px 17px;
+ font-weight:bold;
 }
-#send:disabled{opacity:.6;cursor:wait}
-#attachButton,#micButton{
- background:#e5efff;color:#0755ad;border:1px solid #d0e1fa;
- border-radius:12px;min-width:44px;height:44px;font-size:23px;
- font-weight:bold;flex-shrink:0;
+#send:hover{
+ background:linear-gradient(135deg,#06458f,#0874d1);
+ transform:scale(1.03);
+ transition:0.2s;
 }
-#fileStatus{overflow-wrap:anywhere}
+#send:disabled{opacity:.6}
+
+#attachButton,
+#micButton{
+ background:#e5efff;
+ color:#0755ad;
+ border:1px solid #d0e1fa;
+ border-radius:12px;
+ min-width:44px;
+ height:44px;
+ font-size:23px;
+ font-weight:bold;
+ flex-shrink:0;
+}
+
+#attachButton:active,
+#micButton:active{
+ background:#cfe2d5;
+}
+
+#fileStatus{
+ overflow-wrap:anywhere;
+}
+
 .composer-note{text-align:center;color:#89958e;font-size:10px;margin-top:8px}
 footer{text-align:center;color:#89958e;font-size:11px;padding:12px}
 .overlay{display:none}
-.account-box{
- padding:12px;margin:10px 0;border:1px solid #dce3eb;
- border-radius:10px;background:white;
-}
-.account-box input{
- width:100%;padding:10px;margin-bottom:8px;
- border:1px solid #d5e4f7;border-radius:8px;
-}
-.account-box button{
- padding:8px;margin:3px 2px;border:0;border-radius:7px;
- background:#e5efff;color:#0755ad;
-}
 @media(max-width:700px){
- .sidebar{
-  position:fixed;top:66px;bottom:0;left:0;width:285px;max-width:85%;
-  z-index:10;transform:translateX(-105%);transition:transform .25s;
-  box-shadow:3px 0 15px #0002;
- }
- .sidebar.open{transform:translateX(0)}
- .overlay{position:fixed;inset:66px 0 0;background:#0006;z-index:9}
- .overlay.show{display:block}
- .welcome{margin:35px 0 25px}
- .welcome h1{font-size:23px}
- .suggestions{grid-template-columns:1fr}
- main{padding:15px 12px}
- .message{max-width:98%}
+.sidebar{position:fixed;top:66px;bottom:0;left:0;width:285px;max-width:85%;z-index:10;transform:translateX(-105%);transition:transform .25s;box-shadow:3px 0 15px #0002}
+.sidebar.open{transform:translateX(0)}
+.overlay{position:fixed;inset:66px 0 0;background:#0006;z-index:9}
+.overlay.show{display:block}
+.welcome{margin:35px 0 25px}
+.welcome h1{font-size:23px}
+.suggestions{grid-template-columns:1fr}
+main{padding:15px 12px}
+.message{max-width:98%}
 }
 @media(min-width:701px){
- .sidebar{position:sticky;top:66px;height:calc(100vh - 66px)}
- .menu-btn{display:none}
+.sidebar{position:sticky;top:66px;height:calc(100vh - 66px)}
+.menu-btn{display:none}
 }
 </style>
 </head>
@@ -158,50 +240,43 @@ footer{text-align:center;color:#89958e;font-size:11px;padding:12px}
  </div>
 </header>
 
+
 <div class="layout">
 <aside class="sidebar" id="sidebar">
  <button class="new-chat" onclick="newConversation()">＋ Nova conversa</button>
-
- <input class="search-box" id="searchHistory"
-  placeholder="🔎 Pesquisar conversas..." oninput="renderHistory()">
-
+ <input class="search-box" id="searchHistory" placeholder="🔎 Pesquisar conversas..." oninput="renderHistory()">
  <div class="sidebar-heading">HISTÓRICO</div>
 
- <div class="account-box">
+<div id="accountHistory" style="padding:12px;margin:10px 0;border:1px solid #dce3eb;border-radius:10px;">
   <h3>👤 A minha conta</h3>
 
   <div id="accountLoginForm">
-   <input id="authEmail" type="email" placeholder="O teu e-mail">
-   <input id="authPassword" type="password" placeholder="Palavra-passe">
-   <button type="button" onclick="registerAccount()">Criar conta</button>
-   <button type="button" onclick="loginAccount()">Entrar</button>
-   <button type="button" onclick="resetAccountPassword()">Recuperar palavra-passe</button>
+    <input id="authEmail" type="email" placeholder="O teu e-mail" style="width:100%;padding:10px;margin-bottom:8px;box-sizing:border-box;">
+
+    <input id="authPassword" type="password" placeholder="Palavra-passe" style="width:100%;padding:10px;margin-bottom:8px;box-sizing:border-box;">
+
+    <button type="button" onclick="registerAccount()">Criar conta</button>
+    <button type="button" onclick="loginAccount()">Entrar</button>
+    <button type="button" onclick="resetAccountPassword()">Recuperar palavra-passe</button>
   </div>
 
-  <div id="accountLoggedIn" style="display:none">
-   <p style="color:green">● Sessão iniciada</p>
-   <p id="accountUserEmail"></p>
-   <button type="button" onclick="logoutAccount()">Terminar sessão</button>
+  <div id="accountLoggedIn" style="display:none;">
+    <p style="color:green;">● Sessão iniciada</p>
+    <p id="accountUserEmail"></p>
+    <button type="button" onclick="logoutAccount()">Terminar sessão</button>
   </div>
 
   <p id="authStatus"></p>
- </div>
+</div>
 
  <div class="history-list" id="historyList"></div>
+ <div class="sidebar-bottom"><button class="clear-history" onclick="exportHistory()">📥 Exportar backup</button>
 
- <div class="sidebar-bottom">
-  <button class="clear-history" onclick="exportHistory()">📥 Exportar backup</button>
-  <button class="clear-history" onclick="document.getElementById('historyBackupInput').click()">📤 Recuperar backup</button>
+<button class="clear-history" onclick="document.getElementById('historyBackupInput').click()">📤 Recuperar backup</button>
 
-  <input type="file" id="historyBackupInput"
-   accept=".json,application/json" hidden
-   onchange="importHistory(this.files[0]);this.value=''">
-
+<input type="file" id="historyBackupInput" accept=".json,application/json" style="display:none" onchange="importHistory(this.files[0]);this.value=''">
   <button class="clear-history" onclick="clearHistory()">🗑 Apagar todo o histórico</button>
-
-  <div class="sidebar-info">
-   ChatGPT Moçambique<br>Projecto independente • Versão 10.0
-  </div>
+  <div class="sidebar-info">ChatGPT Moçambique<br>Projecto independente • Versão 10.0</div>
  </div>
 </aside>
 
@@ -224,12 +299,14 @@ footer{text-align:center;color:#89958e;font-size:11px;padding:12px}
  <section id="messages"></section>
 </main>
 
+
 <div class="composer-area">
  <div class="composer">
   <button type="button" id="attachButton" title="Anexar ficheiro">＋</button>
 
   <input type="file" id="fileInput"
-   accept="image/*,.pdf,.docx,.txt" hidden>
+   accept="image/*,.pdf,.doc,.docx,.txt"
+   hidden>
 
   <textarea id="question" rows="1"
    placeholder="Escreve ou fala..."></textarea>
@@ -251,268 +328,253 @@ footer{text-align:center;color:#89958e;font-size:11px;padding:12px}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script>
 if(window.pdfjsLib){
  pdfjsLib.GlobalWorkerOptions.workerSrc =
- "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 }
 </script>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
-<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script><script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-
 <script>
-// ========================================
-// CONFIGURAÇÃO SUPABASE
-// ========================================
-
 const SUPABASE_URL="https://nhabfgpffmcthgfmapwo.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY="sb_publishable_FKSB3vlYwY_WN9IXkfDmHg_ZkxpQAjU";
 
-const supabaseClient=window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_PUBLISHABLE_KEY
+// Mantém a tua chave pública atual do Supabase nesta linha:
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_FKSB3vlYwY_WN9IXkfDmHg_ZkxpQAjU";
+window.supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
 );
+
+async function registerAccount(){
+  const email=document.getElementById("authEmail").value.trim();
+  const password=document.getElementById("authPassword").value;
+  const status=document.getElementById("authStatus");
+
+  if(!email || !password){
+    status.textContent="Preenche o e-mail e a palavra-passe.";
+    return;
+  }
+
+  if(password.length<6){
+    status.textContent="A palavra-passe deve ter pelo menos 6 caracteres.";
+    return;
+  }
+
+  status.textContent="A criar a tua conta...";
+
+  try{
+    const {data,error}=await window.supabaseClient.auth.signUp({
+      email:email,
+      password:password,
+      options:{
+        emailRedirectTo:"https://inacionunesamadeu-sudo.github.io/chatgpt-mocambique/"
+      }
+    });
+
+    if(error) throw error;
+
+    if(data.session){
+      status.textContent="Conta criada e sessão iniciada com sucesso!";
+    }else{
+      status.textContent="Conta criada! Confirma o teu e-mail para poderes entrar.";
+    }
+
+  }catch(error){
+
+ let mensagem="Não foi possível concluir o pedido.";
+
+ if(!navigator.onLine){
+  mensagem="Sem ligação à internet. Verifica os teus dados móveis ou Wi-Fi.";
+ }
+ else if(error.message &&
+  error.message.toLowerCase().includes("failed to fetch")){
+  mensagem="Não foi possível contactar o servidor. Tenta novamente dentro de alguns instantes.";
+ }
+ else if(error.message &&
+  error.message.toLowerCase().includes("temporariamente indisponíveis")){
+  mensagem="Os modelos de inteligência artificial estão temporariamente indisponíveis. Tenta novamente mais tarde.";
+ }
+ else if(error.message){
+  mensagem=error.message;
+ }
+
+ status.textContent="Erro: "+mensagem;
+
+}
+}  
+
+
+
+async function loginAccount(){
+  const email=document.getElementById("authEmail").value.trim();
+  const password=document.getElementById("authPassword").value;
+  const status=document.getElementById("authStatus");
+
+  if(!email || !password){
+    status.textContent="Preenche o e-mail e a palavra-passe.";
+    return;
+  }
+
+  status.textContent="A iniciar sessão...";
+
+  try{
+    const {data,error}=await window.supabaseClient.auth.signInWithPassword({
+      email:email,
+      password:password
+    });
+
+    if(error) throw error;
+
+    status.textContent="Sessão iniciada! A recuperar conversas...";
+
+    const {data:backup,error:backupError}=await window.supabaseClient
+      .from("conversation_backups")
+      .select("conversations")
+      .eq("user_id",data.user.id)
+      .maybeSingle();
+
+    if(backupError) throw backupError;
+
+    if(backup && Array.isArray(backup.conversations)){
+      const locais=Array.isArray(conversations)?conversations:[];
+      const nuvem=backup.conversations;
+
+      const combinadas=[...locais];
+
+      nuvem.forEach(conv=>{
+        if(!combinadas.some(item=>item.id===conv.id)){
+          combinadas.push(conv);
+        }
+      });
+
+      conversations=combinadas;
+      await saveHistory();
+
+      if(typeof renderHistory==="function"){
+        renderHistory();
+      }
+
+      status.textContent="Bem-vindo! Conversas recuperadas com sucesso.";
+    }else{
+      status.textContent="Sessão iniciada! Ainda não existem conversas na nuvem.";
+    }
+await updateAccountUI(data.user);
+document.getElementById("authPassword").value="";
+  }catch(error){
+    status.textContent="Erro: "+error.message;
+  }
+}
+
+async function updateAccountUI(user=null){
+  const loginForm=document.getElementById("accountLoginForm");
+  const loggedIn=document.getElementById("accountLoggedIn");
+  const emailDisplay=document.getElementById("accountUserEmail");
+
+  if(!loginForm || !loggedIn) return;
+
+  if(!user){
+    const {data,error}=await window.supabaseClient.auth.getUser();
+
+    if(error || !data.user){
+      loginForm.style.display="block";
+      loggedIn.style.display="none";
+      return;
+    }
+
+    user=data.user;
+  }
+
+  loginForm.style.display="none";
+  loggedIn.style.display="block";
+  emailDisplay.textContent=user.email || "Conta autenticada";
+}
+
+async function resetAccountPassword(){
+  const email=document.getElementById("authEmail").value.trim();
+  const status=document.getElementById("authStatus");
+
+  if(!email){
+    status.textContent="Escreve primeiro o teu e-mail.";
+    return;
+  }
+
+  status.textContent="A enviar pedido...";
+
+  try{
+    const {error}=await window.supabaseClient.auth.resetPasswordForEmail(email,{
+      redirectTo:"https://inacionunesamadeu-sudo.github.io/chatgpt-mocambique/"
+    });
+
+    if(error) throw error;
+
+    status.textContent="Se o endereço estiver registado, receberás instruções por e-mail.";
+
+  }catch(error){
+    status.textContent="Erro: "+error.message;
+  }
+}
 
 const question=document.getElementById("question");
 const messages=document.getElementById("messages");
 const sendButton=document.getElementById("send");
 const historyList=document.getElementById("historyList");
-
 const STORAGE_KEY="chat_mocambique_historico_v1";
-const GENERAL_MEMORY_KEY="chatMocambiqueMemory";
 
 let conversations=[];
 let currentConversationId=null;
-let selectedImageFile=null;
-let selectedDocumentFile=null;
-let ultimaTentativaFalhada=null;
-let voiceRecognition=null;
-let listening=false;
-
-// ========================================
-// CONTAS E AUTENTICAÇÃO
-// ========================================
-
-async function registerAccount(){
- const email=document.getElementById("authEmail").value.trim();
- const password=document.getElementById("authPassword").value;
- const status=document.getElementById("authStatus");
-
- if(!email||!password){
-  status.textContent="Preenche o e-mail e a palavra-passe.";
-  return;
- }
-
- if(password.length<6){
-  status.textContent="A palavra-passe deve ter pelo menos 6 caracteres.";
-  return;
- }
-
- status.textContent="A criar a tua conta...";
-
- try{
-  const {data,error}=await supabaseClient.auth.signUp({
-   email,
-   password,
-   options:{
-    emailRedirectTo:"https://inacionunesamadeu-sudo.github.io/chatgpt-mocambique/"
-   }
-  });
-
-  if(error)throw error;
-
-  status.textContent=data.session
-   ?"Conta criada e sessão iniciada!"
-   :"Conta criada! Confirma o teu e-mail para poderes entrar.";
-
-  if(data.user&&data.session)await updateAccountUI(data.user);
-
- }catch(error){
-  status.textContent="Erro: "+error.message;
- }
-}
-
-async function loginAccount(){
- const email=document.getElementById("authEmail").value.trim();
- const password=document.getElementById("authPassword").value;
- const status=document.getElementById("authStatus");
-
- if(!email||!password){
-  status.textContent="Preenche o e-mail e a palavra-passe.";
-  return;
- }
-
- status.textContent="A iniciar sessão...";
-
- try{
-  const {data,error}=await supabaseClient.auth.signInWithPassword({
-   email,
-   password
-  });
-
-  if(error)throw error;
-
-  await updateAccountUI(data.user);
-  await carregarBackupNuvem();
-
-  document.getElementById("authPassword").value="";
-  status.textContent="Sessão iniciada com sucesso!";
-
- }catch(error){
-  status.textContent="Erro: "+error.message;
- }
-}
-
-async function logoutAccount(){
- const status=document.getElementById("authStatus");
-
- try{
-  const {error}=await supabaseClient.auth.signOut();
-  if(error)throw error;
-
-  await updateAccountUI(null);
-  status.textContent="Sessão terminada. O histórico local permanece no telefone.";
-
- }catch(error){
-  status.textContent="Erro ao terminar sessão: "+error.message;
- }
-}
-
-async function updateAccountUI(user=null){
- const loginForm=document.getElementById("accountLoginForm");
- const loggedIn=document.getElementById("accountLoggedIn");
- const emailDisplay=document.getElementById("accountUserEmail");
-
- if(!user){
-  const {data,error}=await supabaseClient.auth.getUser();
-
-  if(error||!data.user){
-   loginForm.style.display="block";
-   loggedIn.style.display="none";
-   return;
-  }
-
-  user=data.user;
- }
-
- loginForm.style.display="none";
- loggedIn.style.display="block";
- emailDisplay.textContent=user.email||"Conta autenticada";
-}
-
-async function resetAccountPassword(){
- const email=document.getElementById("authEmail").value.trim();
- const status=document.getElementById("authStatus");
-
- if(!email){
-  status.textContent="Escreve primeiro o teu e-mail.";
-  return;
- }
-
- status.textContent="A enviar pedido...";
-
- try{
-  const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{
-   redirectTo:"https://inacionunesamadeu-sudo.github.io/chatgpt-mocambique/"
-  });
-
-  if(error)throw error;
-
-  status.textContent="Se o endereço estiver registado, receberás instruções por e-mail.";
-
- }catch(error){
-  status.textContent="Erro: "+error.message;
- }
-}
-
-// ========================================
-// HISTÓRICO LOCAL E NA NUVEM
-// ========================================
+let lastQuestion="";
 
 function loadHistory(){
  try{
-  const dados=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
-
-  conversations=Array.isArray(dados)
-   ?dados.filter(c=>c&&c.id&&Array.isArray(c.messages))
-   :[];
-
- }catch(error){
-  conversations=[];
- }
-
+  conversations=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
+  if(!Array.isArray(conversations))conversations=[];
+  conversations=conversations.filter(c=>c&&c.id&&Array.isArray(c.messages));
+ }catch(e){conversations=[]}
  renderHistory();
-
- if(conversations.length){
-  openConversation(conversations[conversations.length-1].id);
- }
 }
+
 
 async function saveHistory(){
- try{
-  localStorage.setItem(STORAGE_KEY,JSON.stringify(conversations));
- }catch(error){
-  console.error("Erro ao guardar histórico local:",error);
-  alert("Não foi possível guardar o histórico neste telefone.");
-  return;
- }
-
- try{
-  const {data:{user},error:userError}=await supabaseClient.auth.getUser();
-
-  if(userError||!user)return;
-
-  const {error}=await supabaseClient
-   .from("conversation_backups")
-   .upsert({
-    user_id:user.id,
-    conversations:conversations,
-    updated_at:new Date().toISOString()
-   },{
-    onConflict:"user_id"
-   });
-
-  if(error)console.error("Erro no backup da nuvem:",error.message);
-
- }catch(error){
-  console.error("Erro de sincronização:",error);
- }
-}
-
-async function carregarBackupNuvem(){
- try{
-  const {data:{user},error:userError}=await supabaseClient.auth.getUser();
-
-  if(userError||!user)return;
-
-  const {data,error}=await supabaseClient
-   .from("conversation_backups")
-   .select("conversations")
-   .eq("user_id",user.id)
-   .maybeSingle();
-
-  if(error)throw error;
-
-  if(data&&Array.isArray(data.conversations)){
-   const ids=new Set(conversations.map(c=>c.id));
-
-   data.conversations.forEach(c=>{
-    if(c&&c.id&&Array.isArray(c.messages)&&!ids.has(c.id)){
-     conversations.push(c);
-     ids.add(c.id);
-    }
-   });
-
-   await saveHistory();
-   renderHistory();
+  // Primeiro, guardar no telemóvel
+  try{
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(conversations)
+    );
+  }catch(e){
+    alert("Não foi possível guardar o histórico neste telefone.");
+    return;
   }
 
- }catch(error){
-  console.error("Não foi possível recuperar o backup:",error.message);
- }
+  // Depois, tentar guardar na nuvem
+  try{
+    const {data:{user},error:userError} =
+      await window.supabaseClient.auth.getUser();
+
+    if(userError || !user){
+      return;
+    }
+
+    const {error} = await window.supabaseClient
+      .from("conversation_backups")
+      .upsert({
+        user_id: user.id,
+        conversations: conversations,
+        updated_at: new Date().toISOString()
+      },{
+        onConflict: "user_id"
+      });
+
+    if(error){
+      console.error("Erro ao sincronizar:",error.message);
+    }else{
+      console.log("Conversas guardadas na nuvem!");
+    }
+
+  }catch(e){
+    console.error("Erro na sincronização:",e);
+  }
 }
 
 function exportHistory(){
@@ -521,78 +583,78 @@ function exportHistory(){
    app:"ChatGPT Moçambique",
    version:"10.0",
    date:new Date().toISOString(),
-   conversations
+   conversations:conversations
   };
 
-  const blob=new Blob([JSON.stringify(backup,null,2)],{
-   type:"application/json"
-  });
+  const blob=new Blob(
+   [JSON.stringify(backup,null,2)],
+   {type:"application/json"}
+  );
 
   const url=URL.createObjectURL(blob);
-  const link=document.createElement("a");
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="backup-chatgpt-mocambique.json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
 
-  link.href=url;
-  link.download="backup-chatgpt-mocambique.json";
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-
-  setTimeout(()=>URL.revokeObjectURL(url),3000);
-
- }catch(error){
+  alert("Backup criado com sucesso!");
+ }catch(e){
   alert("Não foi possível criar o backup.");
  }
 }
-
 function importHistory(file){
  if(!file)return;
 
  const reader=new FileReader();
 
- reader.onload=async()=>{
+ reader.onload=function(){
   try{
    const backup=JSON.parse(reader.result);
 
-   if(backup.app!=="ChatGPT Moçambique"||
-      !Array.isArray(backup.conversations)){
+   if(
+    backup.app!=="ChatGPT Moçambique" ||
+    !Array.isArray(backup.conversations)
+   ){
     alert("Ficheiro de backup inválido.");
     return;
    }
 
-   const ids=new Set(conversations.map(c=>c.id));
-
-   const novas=backup.conversations.filter(c=>
-    c&&c.id&&Array.isArray(c.messages)&&!ids.has(c.id)
+   const validas=backup.conversations.filter(c=>
+    c && c.id && Array.isArray(c.messages)
    );
 
-   conversations.push(...novas);
+   if(!validas.length){
+    alert("Nenhuma conversa válida encontrada.");
+    return;
+   }
 
-   await saveHistory();
+   const existentes=new Set(conversations.map(c=>c.id));
+
+   const novas=validas.filter(c=>!existentes.has(c.id));
+
+   conversations=[...conversations,...novas];
+
+   saveHistory();
    renderHistory();
 
-   alert(novas.length+" conversas recuperadas.");
-
-  }catch(error){
+   alert(novas.length+" conversas recuperadas com sucesso!");
+  }catch(e){
    alert("Erro ao recuperar o backup.");
   }
  };
 
  reader.readAsText(file);
 }
-
 function renderHistory(){
  historyList.innerHTML="";
-
- const search=document.getElementById("searchHistory")
-  .value.trim().toLowerCase();
-
- const filtered=conversations.slice().reverse().filter(c=>
-  (c.title||"").toLowerCase().includes(search)
- );
+ const search=document.getElementById("searchHistory").value.trim().toLowerCase();
+ const filtered=conversations.slice().reverse().filter(c=>(c.title||"").toLowerCase().includes(search));
 
  if(!filtered.length){
-  historyList.innerHTML=
-   '<div class="empty-history">Não foram encontradas conversas.</div>';
+  historyList.innerHTML='<div class="empty-history">Não foram encontradas conversas.</div>';
   return;
  }
 
@@ -622,6 +684,74 @@ function renderHistory(){
  });
 }
 
+function toggleSidebar(){
+ if(innerWidth<=700){
+  document.getElementById("sidebar").classList.toggle("open");
+  document.getElementById("overlay").classList.toggle("show");
+ }
+}
+function closeSidebar(){
+ document.getElementById("sidebar").classList.remove("open");
+ document.getElementById("overlay").classList.remove("show");
+}
+
+function newConversation(){
+ stopVoice();
+ currentConversationId=null;
+ messages.innerHTML="";
+ question.value="";
+ document.getElementById("welcome").style.display="block";
+ document.getElementById("suggestions").style.display="grid";
+ closeSidebar();
+ window.scrollTo(0,0);
+}
+
+function openConversation(id){
+ const c=conversations.find(x=>x.id===id);
+ if(!c)return;
+ stopVoice();
+ currentConversationId=id;
+ messages.innerHTML="";
+ document.getElementById("welcome").style.display="none";
+ document.getElementById("suggestions").style.display="none";
+ c.messages.forEach(m=>addMessage(m.text,m.type));
+ closeSidebar();
+}
+
+function deleteConversation(id){
+ if(!confirm("Queres apagar esta conversa?"))return;
+ conversations=conversations.filter(c=>c.id!==id);
+ if(currentConversationId===id)newConversation();
+ saveHistory();
+ renderHistory();
+}
+
+function renameConversation(id){
+ const c=conversations.find(x=>x.id===id);
+ if(!c)return;
+ const name=prompt("Escreve o novo nome:",c.title||"");
+ if(name===null)return;
+ if(!name.trim()){alert("O nome não pode ficar vazio.");return}
+ c.title=name.trim();
+ saveHistory();
+ renderHistory();
+}
+
+function clearHistory(){
+ if(!conversations.length){alert("Não existem conversas.");return}
+ if(!confirm("Queres apagar TODO o histórico?"))return;
+ conversations=[];
+ currentConversationId=null;
+ saveHistory();
+ renderHistory();
+ newConversation();
+}
+
+function suggest(text){
+ question.value=text;
+ question.focus();
+}
+
 function createConversation(){
  const c={
   id:Date.now().toString()+"-"+Math.random().toString(36).slice(2,8),
@@ -637,37 +767,18 @@ function createConversation(){
 
  return c;
 }
-
 function getCurrentConversation(){
  let c=conversations.find(x=>x.id===currentConversationId);
-
  if(!c)c=createConversation();
-
  return c;
-}
-
-function storeMessage(text,type){
- const c=getCurrentConversation();
-
- c.messages.push({
-  text:String(text),
-  type:type
- });
-
- if(type==="user"&&c.title==="Nova conversa"){
-  c.title=text.length>35?text.substring(0,35)+"...":text;
- }
-
- saveHistory();
- renderHistory();
 }
 
 function addMessage(text,type){
  const div=document.createElement("div");
- div.className="message "+(type==="user"?"user":"bot");
+ div.className="message "+type;
 
  const content=document.createElement("div");
- content.textContent=String(text);
+ content.textContent=text;
  div.appendChild(content);
 
  if(type==="bot"){
@@ -676,11 +787,11 @@ function addMessage(text,type){
 
   const copy=document.createElement("button");
   copy.textContent="📋 Copiar";
-  copy.onclick=()=>copyText(String(text));
+  copy.onclick=()=>copyText(text);
 
   const speak=document.createElement("button");
   speak.textContent="🔊 Ouvir";
-  speak.onclick=()=>speakText(String(text));
+  speak.onclick=()=>speakText(text);
 
   const stop=document.createElement("button");
   stop.textContent="⏹ Parar";
@@ -689,147 +800,12 @@ function addMessage(text,type){
   tools.append(copy,speak,stop);
   div.appendChild(tools);
  }
-
  messages.appendChild(div);
  window.scrollTo(0,document.body.scrollHeight);
 }
-
-function openConversation(id){
- const c=conversations.find(x=>x.id===id);
- if(!c)return;
-
- stopVoice();
- currentConversationId=id;
- messages.innerHTML="";
-
- document.getElementById("welcome").style.display="none";
- document.getElementById("suggestions").style.display="none";
-
- c.messages.forEach(m=>{
-  addMessage(m.text,m.type);
- });
-
- closeSidebar();
-}
-
-function newConversation(){
- stopVoice();
-
- currentConversationId=null;
- messages.innerHTML="";
- question.value="";
-
- selectedImageFile=null;
- selectedDocumentFile=null;
-
- document.getElementById("fileInput").value="";
- document.getElementById("fileStatus").textContent=
-  "Podes falar ou anexar fotografias e documentos.";
-
- document.getElementById("welcome").style.display="block";
- document.getElementById("suggestions").style.display="grid";
-
- closeSidebar();
- window.scrollTo(0,0);
-}
-
-async function deleteConversation(id){
- if(!confirm("Queres apagar esta conversa?"))return;
-
- conversations=conversations.filter(c=>c.id!==id);
-
- if(currentConversationId===id)newConversation();
-
- await saveHistory();
- renderHistory();
-}
-
-async function renameConversation(id){
- const c=conversations.find(x=>x.id===id);
- if(!c)return;
-
- const name=prompt("Escreve o novo nome:",c.title||"");
- if(name===null)return;
-
- if(!name.trim()){
-  alert("O nome não pode ficar vazio.");
-  return;
- }
-
- c.title=name.trim();
-
- await saveHistory();
- renderHistory();
-}
-
-async function clearHistory(){
- if(!conversations.length){
-  alert("Não existem conversas.");
-  return;
- }
-
- if(!confirm("Queres apagar TODO o histórico deste telefone?"))return;
-
- conversations=[];
- currentConversationId=null;
-
- await saveHistory();
- renderHistory();
- newConversation();
-}
-
-function suggest(text){
- question.value=text;
- question.focus();
-}
-
-// ========================================
-// MEMÓRIA LOCAL
-// ========================================
-
-function getGeneralMemory(){
- try{
-  return localStorage.getItem(GENERAL_MEMORY_KEY)||"";
- }catch(error){
-  return "";
- }
-}
-
-function saveGeneralMemory(information){
- try{
-  const nova=String(information||"").trim();
-  if(!nova)return false;
-
-  const linhas=getGeneralMemory()
-   .split("\n")
-   .map(x=>x.replace(/^-\s*/,"").trim())
-   .filter(Boolean);
-
-  if(linhas.some(x=>x.toLowerCase()===nova.toLowerCase())){
-   return true;
-  }
-
-  linhas.push(nova);
-
-  localStorage.setItem(
-   GENERAL_MEMORY_KEY,
-   linhas.map(x=>"- "+x).join("\n")
-  );
-
-  return true;
-
- }catch(error){
-  return false;
- }
-}
-
-// ========================================
-// VOZ E UTILITÁRIOS
-// ========================================
-
 async function copyText(text){
  try{
-  if(navigator.clipboard&&window.isSecureContext){
+  if(navigator.clipboard && window.isSecureContext){
    await navigator.clipboard.writeText(text);
   }else{
    const area=document.createElement("textarea");
@@ -841,79 +817,212 @@ async function copyText(text){
   }
 
   alert("Resposta copiada!");
-
  }catch(error){
   alert("Não foi possível copiar a resposta.");
  }
 }
-
 function speakText(text){
  if(!("speechSynthesis" in window)){
   alert("O teu navegador não suporta leitura de voz.");
   return;
  }
 
- speechSynthesis.cancel();
+ window.speechSynthesis.cancel();
 
- const fala=new SpeechSynthesisUtterance(text);
- fala.lang="pt-PT";
- fala.rate=0.9;
+ const fala = new SpeechSynthesisUtterance(text);
+ fala.lang = "pt-PT";
+ fala.rate = 0.9;
+ fala.pitch = 1;
 
- speechSynthesis.speak(fala);
+ window.speechSynthesis.speak(fala);
+}
+function storeMessage(text,type){
+ const c=getCurrentConversation();
+ c.messages.push({text,type});
+
+ if(type==="user"&&c.title==="Nova conversa"){
+  c.title=text.length>35?text.substring(0,35)+"...":text;
+ }
+ saveHistory();
+ renderHistory();
+}
+
+
+
+let selectedImageFile = null;
+let selectedDocumentFile = null;
+// ===== MEMÓRIA GERAL =====
+
+const GENERAL_MEMORY_KEY = "chatMocambiqueMemory";
+
+function getGeneralMemory(){
+ try{
+  return localStorage.getItem(GENERAL_MEMORY_KEY) || "";
+ }catch(e){
+  return "";
+ }
+}
+
+
+function saveGeneralMemory(information){
+ try{
+  const memoria=getGeneralMemory();
+
+  const novaInformacao=information.trim();
+
+  if(!novaInformacao) return false;
+
+  const linhas=memoria
+   .split("\n")
+   .map(linha=>linha.replace(/^-\s*/,"").trim())
+   .filter(Boolean);
+
+  // Verificar se a informação já existe
+  const duplicada=linhas.some(linha=>
+   linha.toLowerCase()===novaInformacao.toLowerCase()
+  );
+
+  if(duplicada) return true;
+
+  linhas.push(novaInformacao);
+
+  const novaMemoria=linhas
+   .map(linha=>"- "+linha)
+   .join("\n");
+
+  localStorage.setItem(GENERAL_MEMORY_KEY,novaMemoria);
+
+  return true;
+
+ }catch(e){
+  return false;
+ }
 }
 
 function stopVoice(){
  if("speechSynthesis" in window){
-  speechSynthesis.cancel();
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.pause();
  }
 
- if(listening&&voiceRecognition){
+ if(listening && voiceRecognition){
   voiceRecognition.stop();
+  listening=false;
+
+  const micButton=document.getElementById("micButton");
+  if(micButton){
+   micButton.textContent="🎤";
+  }
  }
 }
+// ===== EDIÇÃO DE IMAGENS =====
 
-function toggleSidebar(){
- if(innerWidth<=700){
-  document.getElementById("sidebar").classList.toggle("open");
-  document.getElementById("overlay").classList.toggle("show");
- }
+let imagemEditada = null;
+
+
+
+function mostrarImagemEditada(blob){
+ const url = URL.createObjectURL(blob);
+
+ const imagem = document.createElement("img");
+ imagem.src = url;
+ imagem.style.maxWidth = "100%";
+ imagem.style.borderRadius = "12px";
+ imagem.style.display = "block";
+ imagem.style.marginTop = "10px";
+
+ const area = document.createElement("div");
+ area.className = "message bot";
+ area.appendChild(imagem);
+
+ const guardar = document.createElement("button");
+ guardar.type = "button";
+ guardar.textContent = "⬇ Guardar imagem no telefone";
+ guardar.style.marginTop = "10px";
+ guardar.style.padding = "12px";
+ guardar.style.borderRadius = "8px";
+
+ guardar.onclick = ()=>{
+  const novaJanela = window.open(url,"_blank");
+
+  if(!novaJanela){
+   alert("O Chrome bloqueou a abertura. Permite janelas pop-up para este site.");
+  }
+ };
+
+ area.appendChild(guardar);
+ messages.appendChild(area);
+
+ imagemEditada = blob;
 }
 
-function closeSidebar(){
- document.getElementById("sidebar").classList.remove("open");
- document.getElementById("overlay").classList.remove("show");
-}
-// ========================================
-// EXTRAÇÃO DE DOCUMENTOS
-// ========================================
 
-function pedidoEhEdicao(texto){
- return /altera|alterar|edita|editar|substitui|substituir|corrige|corrigir|actualiza|atualiza|modifica|modificar/i.test(texto);
-}
+function editarImagemLocal(file, pedido){
+ return new Promise((resolve,reject)=>{
+  const imagem = new Image();
+  const url = URL.createObjectURL(file);
+  const texto = (pedido || "").toLowerCase();
 
-async function extrairTextoWord(file){
- if(!window.mammoth){
-  throw new Error("O leitor Word não foi carregado.");
- }
+  imagem.onload = ()=>{
+   const canvas = document.createElement("canvas");
+   const ctx = canvas.getContext("2d");
 
- const dados=await file.arrayBuffer();
+   const rodar = texto.includes("rodar") || texto.includes("rodar 90");
+   const espelhar = texto.includes("espelhar") || texto.includes("inverter");
 
- const resultado=await mammoth.extractRawText({
-  arrayBuffer:dados
+   if(rodar){
+    canvas.width = imagem.naturalHeight;
+    canvas.height = imagem.naturalWidth;
+    ctx.rotate(Math.PI / 2);
+    ctx.drawImage(imagem,0,-imagem.naturalHeight);
+   }else{
+    canvas.width = imagem.naturalWidth;
+    canvas.height = imagem.naturalHeight;
+
+    if(espelhar){
+     ctx.translate(canvas.width,0);
+     ctx.scale(-1,1);
+    }
+
+    const melhorar =
+     texto.includes("visibilidade") ||
+     texto.includes("brilho") ||
+     texto.includes("contraste") ||
+     texto.includes("clarear");
+
+    ctx.filter = melhorar
+     ? "brightness(1.2) contrast(1.15)"
+     : "none";
+
+    ctx.drawImage(imagem,0,0);
+   }
+
+   canvas.toBlob(blob=>{
+    URL.revokeObjectURL(url);
+
+    if(blob) resolve(blob);
+    else reject(new Error("Não foi possível editar a imagem."));
+   },"image/jpeg",0.92);
+  };
+
+  imagem.onerror = ()=>{
+   URL.revokeObjectURL(url);
+   reject(new Error("Não foi possível abrir a imagem."));
+  };
+
+  imagem.src = url;
  });
-
- const texto=(resultado.value||"").trim();
-
- if(!texto){
-  throw new Error("Não foi encontrado texto no documento Word.");
- }
-
- return texto.substring(0,25000);
 }
+
 
 async function extrairTextoPDF(file){
+
  if(!window.pdfjsLib){
-  throw new Error("O leitor PDF não foi carregado.");
+  throw new Error("O leitor de PDF não foi carregado.");
+ }
+
+ if(!window.Tesseract){
+  throw new Error("A biblioteca OCR não foi carregada. Verifica a ligação à internet.");
  }
 
  const dados=await file.arrayBuffer();
@@ -924,9 +1033,10 @@ async function extrairTextoPDF(file){
 
  let texto="";
 
- const total=Math.min(documento.numPages,20);
+ const totalPaginas=Math.min(documento.numPages,20);
 
- for(let numero=1;numero<=total;numero++){
+ for(let numero=1;numero<=totalPaginas;numero++){
+
   const pagina=await documento.getPage(numero);
   const conteudo=await pagina.getTextContent();
 
@@ -935,8 +1045,15 @@ async function extrairTextoPDF(file){
    .join(" ")
    .trim();
 
-  if(!textoPagina&&window.Tesseract){
-   const viewport=pagina.getViewport({scale:1.5});
+  // Se não houver texto, tenta reconhecer a página com OCR.
+  if(!textoPagina){
+
+   const escala=1.5;
+
+   const viewport=pagina.getViewport({
+    scale:escala
+   });
+
    const canvas=document.createElement("canvas");
    const contexto=canvas.getContext("2d");
 
@@ -945,7 +1062,7 @@ async function extrairTextoPDF(file){
 
    await pagina.render({
     canvasContext:contexto,
-    viewport
+    viewport:viewport
    }).promise;
 
    const resultado=await Tesseract.recognize(
@@ -953,7 +1070,7 @@ async function extrairTextoPDF(file){
     "por+eng"
    );
 
-   textoPagina=resultado.data.text||"";
+   textoPagina=resultado.data.text || "";
 
    canvas.width=0;
    canvas.height=0;
@@ -970,36 +1087,66 @@ async function extrairTextoPDF(file){
  return texto;
 }
 
+async function extrairTextoWord(file){
+
+ if(!window.mammoth){
+  throw new Error("O leitor de documentos Word não foi carregado. Verifica a ligação à internet.");
+ }
+
+ const dados=await file.arrayBuffer();
+
+ const resultado=await mammoth.extractRawText({
+  arrayBuffer:dados
+ });
+
+ const texto=resultado.value.trim();
+
+ if(!texto){
+  throw new Error("Não foi encontrado texto neste documento Word.");
+ }
+
+ return texto.substring(0,25000);
+}
+let ultimaTentativaFalhada = null;
+let repetirPedido = false;
+
 // ========================================
-// ANÁLISE DE ALTERAÇÕES
+// EDITOR INTELIGENTE DE PDF E WORD
 // ========================================
 
+function pedidoEhEdicao(texto){
+ return /altera|alterar|edita|editar|substitui|substituir|corrige|corrigir|actualiza|atualiza|modifica|modificar/i.test(texto);
+}
+
+// ANALISAR DOCUMENTO E PREPARAR ALTERAÇÕES
 async function analisarEdicaoDocumento(file,pedido){
+
  const word=file.name.toLowerCase().endsWith(".docx");
 
  const conteudo=word
-  ?await extrairTextoWord(file)
-  :await extrairTextoPDF(file);
+  ? await extrairTextoWord(file)
+  : await extrairTextoPDF(file);
 
  const instrucao=`
-Analisa o documento e identifica somente as alterações pedidas.
+Analisa o documento e identifica apenas as alterações
+exactamente solicitadas pelo utilizador.
 
-Não inventes dados.
-Não alteres informações não solicitadas.
-Localiza o texto exacto que deve ser substituído.
-Se houver ambiguidade, não proponhas a alteração.
+Não inventes valores.
+Não alteres campos não solicitados.
+Não executes as alterações.
 
-Devolve exclusivamente JSON válido neste formato:
+Devolve exclusivamente JSON válido:
+
 {
  "changes":[
   {
-   "oldText":"texto original exacto",
-   "newText":"texto novo"
+   "oldText":"texto exacto encontrado",
+   "newText":"novo texto"
   }
  ]
 }
 
-Se não encontrares o texto exacto:
+Se não conseguires identificar o texto exacto:
 {"changes":[]}
 
 PEDIDO:
@@ -1028,39 +1175,29 @@ ${conteudo}
  const result=await response.json();
 
  if(!response.ok){
-  throw new Error(result.error||"Erro na análise do documento.");
+  throw new Error(result.error || "Erro na análise.");
  }
 
- const resposta=String(
-  result.reply||result.response||result.text||""
- ).trim();
+ let resposta=(result.reply || "").trim();
 
- const json=resposta
+ resposta=resposta
   .replace(/^```json/i,"")
   .replace(/^```/,"")
   .replace(/```$/,"")
   .trim();
 
- let dados;
-
- try{
-  dados=JSON.parse(json);
- }catch(error){
-  throw new Error("A IA não devolveu uma proposta válida.");
- }
+ const dados=JSON.parse(resposta);
 
  if(!Array.isArray(dados.changes)){
-  throw new Error("A proposta de alterações está incompleta.");
+  throw new Error("Resposta de análise inválida.");
  }
 
  return dados.changes;
 }
 
-// ========================================
-// APRESENTAR PROPOSTA DE EDIÇÃO
-// ========================================
-
+// MOSTRAR PROPOSTA E PEDIR CONFIRMAÇÃO
 function mostrarPropostaEdicao(changes,file){
+
  const area=document.createElement("div");
  area.className="message bot";
 
@@ -1070,16 +1207,15 @@ function mostrarPropostaEdicao(changes,file){
 
  if(!changes.length){
   area.appendChild(document.createTextNode(
-   "Não foi possível localizar os campos com segurança. Nenhuma alteração foi feita."
+   "Não foi possível localizar os campos com segurança."
   ));
-
   messages.appendChild(area);
   return;
  }
 
  changes.forEach(item=>{
-  const bloco=document.createElement("div");
 
+  const bloco=document.createElement("div");
   bloco.style.cssText=
    "padding:10px;margin:10px 0;border:1px solid #aaa;border-radius:8px;";
 
@@ -1089,59 +1225,66 @@ function mostrarPropostaEdicao(changes,file){
   const novo=document.createElement("p");
   novo.textContent="Novo: "+item.newText;
 
-  bloco.append(antigo,novo);
+  bloco.appendChild(antigo);
+  bloco.appendChild(novo);
   area.appendChild(bloco);
  });
 
  const aviso=document.createElement("p");
  aviso.textContent=
-  "O documento original não será substituído. Será criada uma cópia.";
+  "O original será preservado. Será criada uma cópia alterada.";
 
  area.appendChild(aviso);
 
  const confirmar=document.createElement("button");
  confirmar.textContent="Confirmar e gerar cópia";
- confirmar.style.padding="10px";
 
  confirmar.onclick=async()=>{
+
   confirmar.disabled=true;
 
   try{
+
    const word=file.name.toLowerCase().endsWith(".docx");
 
    const blob=word
-    ?await editarWordDocumento(file,changes)
-    :await editarPDFDocumento(file,changes);
+    ? await editarWordDocumento(file,changes)
+    : await editarPDFDocumento(file,changes);
 
    descarregarDocumento(blob,file.name);
 
-   aviso.textContent="A cópia foi gerada. Confirma visualmente o resultado antes de a utilizar.";
+   aviso.textContent="Cópia gerada com sucesso.";
 
   }catch(error){
-   aviso.textContent="Não foi possível gerar a cópia: "+error.message;
+
+   aviso.textContent="Erro: "+error.message;
    confirmar.disabled=false;
   }
  };
 
  const cancelar=document.createElement("button");
  cancelar.textContent="Cancelar";
- cancelar.style.padding="10px";
  cancelar.style.marginLeft="8px";
+
  cancelar.onclick=()=>area.remove();
 
- area.append(confirmar,cancelar);
+ area.appendChild(confirmar);
+ area.appendChild(cancelar);
+
  messages.appendChild(area);
 }
 
+// DESCARREGAR CÓPIA
 function descarregarDocumento(blob,nome){
+
  const url=URL.createObjectURL(blob);
  const link=document.createElement("a");
 
- const word=nome.toLowerCase().endsWith(".docx");
+ const base=nome.replace(/\.(pdf|docx)$/i,"");
 
  link.href=url;
- link.download=nome.replace(/\.(pdf|docx)$/i,"")+
-  "_EDITADO."+(word?"docx":"pdf");
+ link.download=base+"_EDITADO."+
+  (nome.toLowerCase().endsWith(".docx")?"docx":"pdf");
 
  document.body.appendChild(link);
  link.click();
@@ -1151,72 +1294,13 @@ function descarregarDocumento(blob,nome){
 }
 
 // ========================================
-// EDIÇÃO DE WORD DOCX
-// ========================================
-
-async function editarWordDocumento(file,changes){
- if(!window.JSZip){
-  throw new Error("Biblioteca Word não carregada.");
- }
-
- const zip=await JSZip.loadAsync(file);
-
- const nomes=Object.keys(zip.files).filter(nome=>
-  /^word\/(document|header\d*|footer\d*|footnotes|endnotes)\.xml$/.test(nome)
- );
-
- const escapeXML=valor=>String(valor)
-  .replace(/&/g,"&amp;")
-  .replace(/</g,"&lt;")
-  .replace(/>/g,"&gt;")
-  .replace(/"/g,"&quot;")
-  .replace(/'/g,"&apos;");
-
- for(const change of changes){
-  const antigo=escapeXML(change.oldText);
-  const novo=escapeXML(change.newText);
-
-  let total=0;
-  let ficheiroEncontrado=null;
-  let xmlEncontrado=null;
-
-  for(const nome of nomes){
-   const xml=await zip.file(nome).async("string");
-   const ocorrencias=xml.split(antigo).length-1;
-
-   if(ocorrencias>0){
-    total+=ocorrencias;
-    ficheiroEncontrado=nome;
-    xmlEncontrado=xml;
-   }
-  }
-
-  if(total!==1){
-   throw new Error(
-    "O texto não foi encontrado de forma única no Word: "+
-    change.oldText
-   );
-  }
-
-  zip.file(
-   ficheiroEncontrado,
-   xmlEncontrado.replace(antigo,novo)
-  );
- }
-
- return await zip.generateAsync({
-  type:"blob",
-  mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"
- });
-}
-
-// ========================================
-// EDIÇÃO DE PDF
+// EDITAR PDF DIGITAL
 // ========================================
 
 async function editarPDFDocumento(file,changes){
- if(!window.PDFLib||!window.pdfjsLib){
-  throw new Error("Bibliotecas PDF não carregadas.");
+
+ if(!window.PDFLib){
+  throw new Error("Biblioteca PDF não carregada.");
  }
 
  const bytes=await file.arrayBuffer();
@@ -1227,14 +1311,18 @@ async function editarPDFDocumento(file,changes){
   data:bytes.slice(0)
  }).promise;
 
- const fonte=await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
+ const fonte=await pdf.embedFont(
+  PDFLib.StandardFonts.Helvetica
+ );
 
  const usados=new Set();
 
  for(const change of changes){
+
   let encontrado=null;
 
   for(let p=1;p<=documento.numPages;p++){
+
    const pagina=await documento.getPage(p);
    const conteudo=await pagina.getTextContent();
 
@@ -1247,33 +1335,35 @@ async function editarPDFDocumento(file,changes){
    }
 
    if(correspondencias.length===1){
+    const chave=p+":"+change.oldText;
+
+    if(usados.has(chave)){
+     throw new Error("Alteração duplicada.");
+    }
+
     encontrado={
      pagina:p,
-     item:correspondencias[0]
+     item:correspondencias[0],
+     chave
     };
+
     break;
    }
   }
 
   if(!encontrado){
-   throw new Error(
-    "Texto não localizado exactamente no PDF: "+change.oldText
-   );
+   throw new Error("Texto não localizado exactamente: "+change.oldText);
   }
 
-  const chave=encontrado.pagina+":"+change.oldText;
-
-  if(usados.has(chave)){
-   throw new Error("Alteração repetida no PDF.");
-  }
-
-  usados.add(chave);
+  usados.add(encontrado.chave);
 
   const paginaPDF=pdf.getPage(encontrado.pagina-1);
+  const paginaOriginal=await documento.getPage(encontrado.pagina);
   const item=encontrado.item;
 
   const x=item.transform[4];
   const y=item.transform[5];
+
   const altura=Math.max(
    8,
    Math.hypot(item.transform[2],item.transform[3])
@@ -1310,571 +1400,349 @@ async function editarPDFDocumento(file,changes){
 }
 
 // ========================================
-// EDIÇÃO LOCAL DE FOTOGRAFIAS
+// EDITAR WORD DOCX
 // ========================================
 
-let imagemEditada=null;
+async function editarWordDocumento(file,changes){
 
-async function editarImagemLocal(file,pedido){
- return new Promise((resolve,reject)=>{
-  const imagem=new Image();
-  const url=URL.createObjectURL(file);
-  const texto=pedido.toLowerCase();
+ if(!window.JSZip){
+  throw new Error("Biblioteca JSZip não carregada.");
+ }
 
-  imagem.onload=()=>{
-   const canvas=document.createElement("canvas");
-   const ctx=canvas.getContext("2d");
+ const zip=await JSZip.loadAsync(file);
 
-   const rodar=/rodar|rodar 90/i.test(texto);
-   const espelhar=/espelhar|inverter/i.test(texto);
+ const ficheiros=Object.keys(zip.files).filter(nome=>
+  /^word\/(document|header\d*|footer\d*|footnotes|endnotes)\.xml$/.test(nome)
+ );
 
-   if(rodar){
-    canvas.width=imagem.naturalHeight;
-    canvas.height=imagem.naturalWidth;
-    ctx.translate(canvas.width,0);
-    ctx.rotate(Math.PI/2);
-    ctx.drawImage(imagem,0,0);
-   }else{
-    canvas.width=imagem.naturalWidth;
-    canvas.height=imagem.naturalHeight;
+ const escapeXML=valor=>valor
+  .replace(/&/g,"&amp;")
+  .replace(/</g,"&lt;")
+  .replace(/>/g,"&gt;")
+  .replace(/"/g,"&quot;")
+  .replace(/'/g,"&apos;");
 
-    if(espelhar){
-     ctx.translate(canvas.width,0);
-     ctx.scale(-1,1);
+ for(const change of changes){
+
+  const antigo=escapeXML(change.oldText);
+  const novo=escapeXML(change.newText);
+
+  let total=0;
+
+  for(const nome of ficheiros){
+
+   let xml=await zip.file(nome).async("string");
+
+   const ocorrencias=xml.split(antigo).length-1;
+
+   if(ocorrencias>0){
+
+    if(ocorrencias!==1 || total>0){
+     throw new Error("Texto repetido ou ambíguo no Word.");
     }
 
-    const melhorar=/visibilidade|brilho|contraste|clarear/i.test(texto);
-
-    ctx.filter=melhorar
-     ?"brightness(1.2) contrast(1.15)"
-     :"none";
-
-    ctx.drawImage(imagem,0,0);
+    xml=xml.replace(antigo,novo);
+    zip.file(nome,xml);
+    total+=ocorrencias;
    }
+  }
 
-   canvas.toBlob(blob=>{
-    URL.revokeObjectURL(url);
+  if(total!==1){
+   throw new Error(
+    "Texto não encontrado numa sequência única do Word: "+
+    change.oldText
+   );
+  }
+ }
 
-    if(blob)resolve(blob);
-    else reject(new Error("Não foi possível editar a imagem."));
-   },"image/jpeg",0.92);
-  };
-
-  imagem.onerror=()=>{
-   URL.revokeObjectURL(url);
-   reject(new Error("Não foi possível abrir a fotografia."));
-  };
-
-  imagem.src=url;
+ return await zip.generateAsync({
+  type:"blob",
+  mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"
  });
 }
 
-function mostrarImagemEditada(blob){
- const url=URL.createObjectURL(blob);
+async function sendMessage(){
 
- const area=document.createElement("div");
- area.className="message bot";
+ const text = question.value.trim();
+const imageFile = selectedImageFile;
+const documentFile = selectedDocumentFile;
 
- const imagem=document.createElement("img");
- imagem.src=url;
- imagem.style.maxWidth="100%";
- imagem.style.borderRadius="12px";
+if((!text && !imageFile && !documentFile) || sendButton.disabled) return;
 
- const guardar=document.createElement("button");
- guardar.textContent="⬇ Guardar imagem";
- guardar.style.display="block";
- guardar.style.marginTop="10px";
 
- guardar.onclick=()=>{
-  const link=document.createElement("a");
-  link.href=url;
-  link.download="imagem-editada.jpg";
-  link.click();
- };
-
- area.append(imagem,guardar);
- messages.appendChild(area);
-
- imagemEditada=blob;
-}
-// ========================================
-// LER DOCUMENTOS TXT
-// ========================================
-
-async function extrairTextoTXT(file){
- const texto=await file.text();
-
- if(!texto.trim()){
-  throw new Error("O ficheiro TXT está vazio.");
- }
-
- return texto.substring(0,25000);
-}
-
-// ========================================
-// RECONHECIMENTO DE VOZ
-// ========================================
-
-function startVoiceInput(){
- const SpeechRecognition=
-  window.SpeechRecognition||window.webkitSpeechRecognition;
-
- if(!SpeechRecognition){
-  alert("O reconhecimento de voz não está disponível neste navegador.");
+ if(imageFile && !imageFile.type.startsWith("image/")){
+  addMessage("Por enquanto, só consigo analisar fotografias.","bot");
   return;
  }
 
- if(listening&&voiceRecognition){
-  voiceRecognition.stop();
+ if(imageFile && imageFile.size > 7 * 1024 * 1024){
+  addMessage("A fotografia é muito grande. Escolhe uma imagem com menos de 7 MB.","bot");
   return;
  }
 
- voiceRecognition=new SpeechRecognition();
- voiceRecognition.lang="pt-PT";
- voiceRecognition.continuous=true;
- voiceRecognition.interimResults=true;
+ // Executar pedidos de edição local
+ if(imageFile && /visibilidade|brilho|contraste|clarear|rodar|espelhar|inverter/i.test(text)){
+  try{
+   addMessage("A editar a tua fotografia...","bot");
 
- voiceRecognition.onstart=()=>{
-  listening=true;
-  document.getElementById("micButton").textContent="⏹";
-  document.getElementById("fileStatus").textContent="Estou a ouvir... Fala agora.";
- };
+   const resultado = await editarImagemLocal(imageFile,text);
 
- voiceRecognition.onresult=event=>{
-  let finalText="";
+   addMessage("Aqui está a fotografia editada:","bot");
+   mostrarImagemEditada(resultado);
 
-  for(let i=event.resultIndex;i<event.results.length;i++){
-   if(event.results[i].isFinal){
-    finalText+=event.results[i][0].transcript+" ";
-   }
-  }
+   selectedImageFile=null;
+   document.getElementById("fileInput").value="";
+   document.getElementById("fileStatus").textContent="";
+   question.value="";
+   return;
 
-  if(finalText){
-   question.value=(question.value+" "+finalText).trim();
-  }
- };
-
- voiceRecognition.onerror=event=>{
-  document.getElementById("fileStatus").textContent=
-   "Erro no reconhecimento de voz: "+event.error;
- };
-
- voiceRecognition.onend=()=>{
-  listening=false;
-  document.getElementById("micButton").textContent="🎤";
-  document.getElementById("fileStatus").textContent=
-   "Podes falar ou anexar fotografias e documentos.";
- };
-
- voiceRecognition.start();
-}
-
-// ========================================
-// SELECÇÃO DE ANEXOS
-// ========================================
-
-document.getElementById("attachButton").onclick=()=>{
- document.getElementById("fileInput").click();
-};
-
-document.getElementById("fileInput").onchange=event=>{
- const file=event.target.files[0];
- if(!file)return;
-
- const status=document.getElementById("fileStatus");
-
- status.innerHTML="";
- selectedImageFile=null;
- selectedDocumentFile=null;
-
- if(file.type.startsWith("image/")){
-  if(file.size>7*1024*1024){
-   status.textContent="A fotografia deve ter menos de 7 MB.";
-   event.target.value="";
+  }catch(error){
+   addMessage("Erro ao editar a fotografia: "+error.message,"bot");
    return;
   }
-
-  selectedImageFile=file;
-
-  const preview=document.createElement("img");
-  preview.src=URL.createObjectURL(file);
-  preview.style.maxWidth="180px";
-  preview.style.maxHeight="180px";
-  preview.style.display="block";
-  preview.style.marginTop="8px";
-  preview.style.borderRadius="10px";
-
-  status.textContent="Fotografia seleccionada: "+file.name;
-  status.appendChild(preview);
-  return;
  }
 
- const nome=file.name.toLowerCase();
+ lastQuestion = text || "Analisa esta imagem.";
+ stopVoice();
 
- const permitido=
-  file.type==="application/pdf"||
-  nome.endsWith(".pdf")||
-  nome.endsWith(".docx")||
-  nome.endsWith(".txt");
+ document.getElementById("welcome").style.display="none";
+ document.getElementById("suggestions").style.display="none";
 
- if(!permitido){
-  status.textContent="Formato não suportado. Escolhe uma imagem, PDF, DOCX ou TXT.";
-  event.target.value="";
-  return;
- }
+ const userMessage = imageFile
+ ? (text || "Analisa esta fotografia.") + " [Imagem: " + imageFile.name + "]"
+ : documentFile
+ ? (text || "Analisa este documento PDF.") + " [PDF: " + documentFile.name + "]"
+ : text;
 
- if(file.size>10*1024*1024){
-  status.textContent="O documento deve ter menos de 10 MB.";
-  event.target.value="";
-  return;
- }
-
- selectedDocumentFile=file;
- status.textContent="Documento seleccionado: "+file.name;
-};
-
-// ========================================
-// FUNÇÃO DE COMUNICAÇÃO COM A IA
-// ========================================
-
-async function consultarIA(mensagem,history=[]){
- const response=await fetch(
-  SUPABASE_URL+"/functions/v1/chat-mocambique",
-  {
-   method:"POST",
-   headers:{
-    "Content-Type":"application/json",
-    "apikey":SUPABASE_PUBLISHABLE_KEY,
-    "Authorization":"Bearer "+SUPABASE_PUBLISHABLE_KEY
-   },
-   body:JSON.stringify({
-    message:mensagem,
-    history:history
-   })
-  }
- );
-
- let result;
-
- try{
-  result=await response.json();
- }catch(error){
-  throw new Error("O servidor devolveu uma resposta inválida.");
- }
-
- if(!response.ok){
-  throw new Error(result.error||result.message||"Erro HTTP "+response.status);
- }
-
- const resposta=
-  result.reply||
-  result.response||
-  result.text||
-  result.answer;
-
- if(!resposta){
-  throw new Error("A IA não devolveu uma resposta.");
- }
-
- return String(resposta);
+ if(!repetirPedido){
+ addMessage(userMessage,"user");
+ storeMessage(userMessage,"user");
 }
 
-// ========================================
-// ANÁLISE DE IMAGENS
-// ========================================
+repetirPedido=false;
 
-async function analisarImagem(file,pedido){
- if(!file.type.startsWith("image/")){
-  throw new Error("O ficheiro seleccionado não é uma imagem.");
- }
+ // ===== GESTÃO DA MEMÓRIA GERAL =====
 
- const base64=await new Promise((resolve,reject)=>{
-  const reader=new FileReader();
+if(!imageFile){
 
-  reader.onload=()=>{
-   resolve(String(reader.result).split(",")[1]);
-  };
+ const comando=text.trim();
 
-  reader.onerror=()=>{
-   reject(new Error("Não foi possível ler a fotografia."));
-  };
-
-  reader.readAsDataURL(file);
- });
-
- const response=await fetch(
-  SUPABASE_URL+"/functions/v1/smooth-responder",
-  {
-   method:"POST",
-   headers:{
-    "Content-Type":"application/json",
-    "apikey":SUPABASE_PUBLISHABLE_KEY,
-    "Authorization":"Bearer "+SUPABASE_PUBLISHABLE_KEY
-   },
-   body:JSON.stringify({
-    message:pedido||"Analisa esta imagem em português.",
-    image:{
-     mimeType:file.type,
-     data:base64
-    }
-   })
-  }
- );
-
- const result=await response.json();
-
- if(!response.ok){
-  throw new Error(result.error||"Não foi possível analisar a fotografia.");
- }
-
- const resposta=result.answer||result.reply||result.response||result.text;
-
- if(!resposta){
-  throw new Error("A análise da imagem não devolveu uma resposta.");
- }
-
- return String(resposta);
-}
-
-// ========================================
-// COMANDOS DA MEMÓRIA
-// ========================================
-
-function executarComandoMemoria(texto){
- const comando=texto.trim();
-
+ // Consultar memória
  if(/^mostra(r)? (a )?minha memória$/i.test(comando)){
+
   const memoria=getGeneralMemory();
 
-  return memoria
-   ?"Estas são as informações guardadas na tua memória:\n"+memoria
-   :"Ainda não existem informações guardadas na memória.";
+  const resposta=memoria
+   ? "Estas são as informações guardadas na tua memória:\n"+memoria
+   : "Ainda não existem informações guardadas na memória.";
+
+  addMessage(resposta,"bot");
+  storeMessage(resposta,"bot");
+  question.value="";
+  return;
  }
 
- const esquecer=comando.match(
+ // Apagar uma informação específica
+ const pedidoEsquecer=comando.match(
   /^(esquece|esqueça|remove da memória|apaga da memória)\s*[:,-]?\s*(.+)$/i
  );
 
- if(esquecer){
-  const alvo=esquecer[2].trim().toLowerCase();
+ if(pedidoEsquecer){
 
-  const linhas=getGeneralMemory()
-   .split("\n")
-   .filter(Boolean);
+  const alvo=pedidoEsquecer[2].trim().toLowerCase();
+  const memoria=getGeneralMemory();
+
+  const linhas=memoria.split("\n");
 
   const restantes=linhas.filter(linha=>
    linha.replace(/^-\s*/,"").trim().toLowerCase()!==alvo
   );
 
   if(restantes.length===linhas.length){
-   return "Não encontrei essa informação na memória.";
+   addMessage("Não encontrei essa informação na memória.","bot");
+   storeMessage("Não encontrei essa informação na memória.","bot");
+  }else{
+   localStorage.setItem(GENERAL_MEMORY_KEY,restantes.join("\n"));
+   addMessage("Essa informação foi retirada da memória.","bot");
+   storeMessage("Essa informação foi retirada da memória.","bot");
   }
 
-  localStorage.setItem(
-   GENERAL_MEMORY_KEY,
-   restantes.join("\n")
-  );
-
-  return "Essa informação foi retirada da memória deste telemóvel.";
+  question.value="";
+  return;
  }
 
+ // Apagar memória
  if(/^apaga(r)? (a )?minha memória$/i.test(comando)){
-  if(confirm("Tens a certeza de que queres apagar toda a memória?")){
+
+  if(confirm("Tens a certeza de que queres apagar toda a memória guardada?")){
+
    localStorage.removeItem(GENERAL_MEMORY_KEY);
-   return "A memória geral foi apagada deste telemóvel.";
+
+   const resposta="A memória geral foi apagada deste telemóvel.";
+   addMessage(resposta,"bot");
+   storeMessage(resposta,"bot");
+
+  }else{
+   addMessage("A memória continua guardada.","bot");
   }
 
-  return "A memória continua guardada.";
+  question.value="";
+  return;
  }
 
- const guardar=comando.match(
+ // Guardar memória
+ const pedidoMemoria=comando.match(
   /^(lembra-te de|lembre-se de|guarda na memória|guarde na memória)\s*[:,-]?\s*(.+)$/i
  );
 
- if(guardar){
-  const informacao=guardar[2].trim();
+ if(pedidoMemoria){
 
-  if(saveGeneralMemory(informacao)){
-   return "Informação guardada na memória deste telemóvel: "+informacao;
+  const informacao=pedidoMemoria[2].trim();
+
+  if(informacao && saveGeneralMemory(informacao)){
+   const resposta="Informação guardada na memória deste telemóvel: "+informacao;
+   addMessage(resposta,"bot");
+   storeMessage(resposta,"bot");
+  }else{
+   addMessage("Não foi possível guardar essa informação.","bot");
+   storeMessage("Não foi possível guardar essa informação.","bot");
   }
 
-  return "Não foi possível guardar essa informação.";
+  question.value="";
+  return;
  }
-
- return null;
 }
 
-// ========================================
-// ENVIO PRINCIPAL DE MENSAGENS
-// ========================================
-
-let repetirPedido=false;
-
-async function sendMessage(){
- const text=question.value.trim();
- const imageFile=selectedImageFile;
- const documentFile=selectedDocumentFile;
-
- if((!text&&!imageFile&&!documentFile)||sendButton.disabled){
-  return;
- }
-
- if(imageFile&&imageFile.size>7*1024*1024){
-  addMessage("A fotografia deve ter menos de 7 MB.","bot");
-  storeMessage("A fotografia deve ter menos de 7 MB.","bot");
-  return;
- }
-
- if(documentFile&&documentFile.size>10*1024*1024){
-  addMessage("O documento deve ter menos de 10 MB.","bot");
-  storeMessage("O documento deve ter menos de 10 MB.","bot");
-  return;
- }
-
- stopVoice();
-
- document.getElementById("welcome").style.display="none";
- document.getElementById("suggestions").style.display="none";
-
- // Edição simples de fotografias no próprio telefone.
- if(imageFile&&/visibilidade|brilho|contraste|clarear|rodar|espelhar|inverter/i.test(text)){
-  sendButton.disabled=true;
-
-  try{
-   addMessage("A editar a fotografia...","bot");
-
-   const resultado=await editarImagemLocal(imageFile,text);
-
-   addMessage("Aqui está a fotografia editada:","bot");
-   mostrarImagemEditada(resultado);
-
-  }catch(error){
-   addMessage("Erro ao editar a fotografia: "+error.message,"bot");
-  }finally{
-   sendButton.disabled=false;
-   limparAnexo();
-  }
-
-  return;
- }
-
- const userMessage=imageFile
-  ?(text||"Analisa esta fotografia.")+" [Imagem: "+imageFile.name+"]"
-  :documentFile
-  ?(text||"Analisa este documento.")+" [Documento: "+documentFile.name+"]"
-  :text;
-
- if(!repetirPedido){
-  addMessage(userMessage,"user");
-  storeMessage(userMessage,"user");
- }
-
- repetirPedido=false;
-
- // Comandos de memória.
- if(!imageFile&&!documentFile){
-  const respostaMemoria=executarComandoMemoria(text);
-
-  if(respostaMemoria){
-   addMessage(respostaMemoria,"bot");
-   storeMessage(respostaMemoria,"bot");
-   question.value="";
-   return;
-  }
- }
-
  question.value="";
+selectedImageFile=null;
+selectedDocumentFile=null;
+document.getElementById("fileInput").value="";
+ document.getElementById("fileStatus").textContent="";
+
  sendButton.disabled=true;
 
  const waiting=document.createElement("div");
  waiting.className="message bot";
  waiting.textContent=imageFile
-  ?"A analisar a fotografia..."
-  :documentFile
-  ?"A ler e analisar o documento..."
-  :"A preparar a resposta...";
-
+ ? "A analisar a fotografia..."
+ : documentFile
+ ? "A ler e analisar o documento PDF..."
+ : "Aguarda, estou a preparar a resposta...";
  messages.appendChild(waiting);
 
  try{
-  let answer="";
+  let endpoint;
+  let requestBody;
 
-  const conversa=getCurrentConversation();
 
-  const history=conversa.messages
-   .slice(0,-1)
-   .slice(-15)
-   .map(m=>({
-    role:m.type==="user"?"user":"assistant",
-    content:m.text
-   }));
+if(imageFile){
 
-  const memoria=getGeneralMemory();
+ const base64 = await new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>{
+   const data=String(reader.result);
+   resolve(data.split(",")[1]);
+  };
+  reader.onerror=()=>reject(new Error("Não foi possível ler a fotografia."));
+  reader.readAsDataURL(imageFile);
+ });
 
-  if(imageFile){
-   waiting.textContent="A analisar a fotografia...";
+ endpoint=SUPABASE_URL+"/functions/v1/smooth-responder";
 
-   answer=await analisarImagem(
-    imageFile,
-    (memoria?"MEMÓRIA DO UTILIZADOR:\n"+memoria+"\n\n":"")+text
-   );
-
-  }else if(documentFile){
-   const nome=documentFile.name.toLowerCase();
-
-   if(pedidoEhEdicao(text)&&
-      (nome.endsWith(".pdf")||nome.endsWith(".docx"))){
-
-    waiting.textContent="A analisar as alterações solicitadas...";
-
-    const changes=await analisarEdicaoDocumento(
-     documentFile,
-     text
-    );
-
-    waiting.remove();
-
-    mostrarPropostaEdicao(changes,documentFile);
-    limparAnexo();
-
-    return;
-   }
-
-   let textoDocumento="";
-
-   if(nome.endsWith(".pdf")){
-    textoDocumento=await extrairTextoPDF(documentFile);
-   }else if(nome.endsWith(".docx")){
-    textoDocumento=await extrairTextoWord(documentFile);
-   }else if(nome.endsWith(".txt")){
-    textoDocumento=await extrairTextoTXT(documentFile);
-   }else{
-    throw new Error("Formato de documento não suportado.");
-   }
-
-   if(!textoDocumento.trim()){
-    throw new Error("Não foi encontrado texto no documento.");
-   }
-
-   waiting.textContent="A analisar o conteúdo do documento...";
-
-   const mensagem=
-    (memoria?"MEMÓRIA DO UTILIZADOR:\n"+memoria+"\n\n":"")+
-    "O utilizador enviou o documento: "+documentFile.name+
-    "\n\nPEDIDO:\n"+(text||"Analisa e resume este documento.")+
-    "\n\nCONTEÚDO DO DOCUMENTO:\n"+textoDocumento;
-
-   answer=await consultarIA(mensagem,history);
-
-  }else{
-   const mensagem=
-    (memoria?"MEMÓRIA DO UTILIZADOR:\n"+memoria+"\n\n":"")+
-    text;
-
-   answer=await consultarIA(mensagem,history);
+ requestBody={
+  message:text || "Analisa esta imagem em português.",
+  image:{
+   mimeType:imageFile.type,
+   data:base64
   }
+ };
+
+
+}else if(documentFile){
+ if(pedidoEhEdicao(text)){
+
+  waiting.textContent="A analisar as alterações solicitadas...";
+
+  const changes=await analisarEdicaoDocumento(
+   documentFile,
+   text
+  );
 
   waiting.remove();
+
+  mostrarPropostaEdicao(changes,documentFile);
+
+  return;
+ }
+ const isWord=documentFile.name.toLowerCase().endsWith(".docx");
+
+ const textoDocumento=isWord
+  ? await extrairTextoWord(documentFile)
+  : await extrairTextoPDF(documentFile);
+
+ if(!textoDocumento.trim()){
+  throw new Error("Não foi encontrado texto neste documento.");
+ }
+
+ endpoint=SUPABASE_URL+"/functions/v1/chat-mocambique";
+
+ const mensagensAnteriores=getCurrentConversation().messages
+  .slice(0,-1)
+  .slice(-15);
+
+ const memoria=getGeneralMemory();
+
+ requestBody={
+  message:
+   (memoria
+    ? "MEMÓRIA GERAL DO UTILIZADOR:\n"+memoria+"\n\n"
+    : "")
+   +"O utilizador enviou o seguinte documento: "+documentFile.name
+   +"\n\nPEDIDO DO UTILIZADOR:\n"+(text || "Analisa e resume este documento.")
+   +"\n\nCONTEÚDO EXTRAÍDO DO DOCUMENTO:\n"+textoDocumento,
+  history:mensagensAnteriores
+ };
+
+}else{
+
+ endpoint=SUPABASE_URL+"/functions/v1/chat-mocambique";
+
+ const mensagensAnteriores=getCurrentConversation().messages
+  .slice(0,-1)
+  .slice(-15);
+
+ requestBody={
+  message:getGeneralMemory()
+   ? "MEMÓRIA GERAL DO UTILIZADOR:\n"+getGeneralMemory()
+     +"\n\nPEDIDO ATUAL:\n"+text
+   : text,
+  history:mensagensAnteriores
+ };
+
+}
+
+  const response=await fetch(endpoint,{
+   method:"POST",
+   headers:{
+ "Content-Type":"application/json",
+ "apikey":SUPABASE_PUBLISHABLE_KEY,
+ "Authorization":"Bearer "+SUPABASE_PUBLISHABLE_KEY
+},
+   body:JSON.stringify(requestBody)
+  });
+
+  const result=await response.json();
+  waiting.remove();
+
+  if(!response.ok){
+   throw new Error(result.error || "Erro HTTP "+response.status);
+  }
+
+  const answer=imageFile ? result.answer : result.reply;
+
+  if(!answer){
+   throw new Error("A função não devolveu uma resposta.");
+  }
 
   addMessage(answer,"bot");
   storeMessage(answer,"bot");
@@ -1882,89 +1750,414 @@ async function sendMessage(){
  }catch(error){
   waiting.remove();
 
-  ultimaTentativaFalhada={
-   text:text,
-   imageFile:imageFile,
-   documentFile:documentFile
+  ultimaTentativaFalhada = {
+   text: text,
+   imageFile: imageFile,
+   documentFile: documentFile
   };
 
   const errorText="Não consegui concluir o pedido. Erro: "+error.message;
-
   addMessage(errorText,"bot");
-  storeMessage(errorText,"bot");
 
-  const retry=document.createElement("button");
-  retry.textContent="🔄 Tentar novamente";
-  retry.style.padding="10px";
-  retry.onclick=()=>{
-   if(!ultimaTentativaFalhada)return;
+  const retryButton=document.createElement("button");
+  retryButton.textContent="🔄 Tentar novamente";
+  retryButton.onclick=()=>{
+   if(!ultimaTentativaFalhada) return;
 
-   const anterior=ultimaTentativaFalhada;
-
-   question.value=anterior.text;
-   selectedImageFile=anterior.imageFile;
-   selectedDocumentFile=anterior.documentFile;
+   question.value=ultimaTentativaFalhada.text;
+   selectedImageFile=ultimaTentativaFalhada.imageFile;
+   selectedDocumentFile=ultimaTentativaFalhada.documentFile;
 
    ultimaTentativaFalhada=null;
    repetirPedido=true;
 
    sendMessage();
-  };
+};
 
-  messages.appendChild(retry);
-
+  messages.appendChild(retryButton);
+  storeMessage(errorText,"bot");
  }finally{
   sendButton.disabled=false;
   question.focus();
-  limparAnexo();
  }
 }
 
-// ========================================
-// LIMPAR ANEXOS
-// ========================================
 
-function limparAnexo(){
- selectedImageFile=null;
- selectedDocumentFile=null;
-
- document.getElementById("fileInput").value="";
- document.getElementById("fileStatus").textContent=
-  "Podes falar ou anexar fotografias e documentos.";
-}
-
-// ========================================
-// TECLA ENTER PARA ENVIAR
-// ========================================
-
-question.addEventListener("keydown",event=>{
- if(event.key==="Enter"&&!event.shiftKey){
-  event.preventDefault();
+question.addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey){
+  e.preventDefault();
   sendMessage();
  }
 });
 
-// ========================================
-// INICIALIZAÇÃO
-// ========================================
+// ===== MICROFONE E ANEXOS =====
 
-async function iniciarChatMocambique(){
- loadHistory();
+let voiceRecognition = null;
+let listening = false;
 
- try{
-  await updateAccountUI();
- }catch(error){
-  console.error("Erro ao verificar conta:",error);
+function startVoiceInput() {
+ const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
+
+ if (!SpeechRecognition) {
+  alert("O reconhecimento de voz não está disponível neste navegador. Experimenta no Google Chrome.");
+  return;
  }
 
- try{
-  await carregarBackupNuvem();
- }catch(error){
-  console.error("Erro ao carregar backup:",error);
+ if (listening && voiceRecognition) {
+  voiceRecognition.stop();
+  return;
  }
+
+ voiceRecognition = new SpeechRecognition();
+ voiceRecognition.lang = "pt-PT";
+ voiceRecognition.continuous = true;
+ voiceRecognition.interimResults = true;
+
+ voiceRecognition.onstart = () => {
+  listening = true;
+  document.getElementById("micButton").textContent = "⏹";
+  document.getElementById("fileStatus").textContent = "Estou a ouvir... Fala agora.";
+ };
+
+ voiceRecognition.onresult = (event) => {
+  let transcript = "";
+
+  for (let i = event.resultIndex; i < event.results.length; i++) {
+   if (event.results[i].isFinal) {
+    transcript += event.results[i][0].transcript + " ";
+   }
+  }
+
+  if (transcript) {
+   question.value = (question.value + " " + transcript).trim();
+  }
+ };
+
+ voiceRecognition.onerror = (event) => {
+  document.getElementById("fileStatus").textContent =
+   "Não foi possível reconhecer a voz: " + event.error;
+ };
+
+ voiceRecognition.onend = () => {
+  listening = false;
+  document.getElementById("micButton").textContent = "🎤";
+  document.getElementById("fileStatus").textContent =
+   "Podes falar ou anexar fotografias e documentos.";
+ };
+
+ voiceRecognition.start();
 }
+// Abrir a galeria ou os ficheiros do telefone
+document.getElementById("attachButton").onclick = () => {
+ document.getElementById("fileInput").click();
+};
+// Mostrar o ficheiro escolhido
+document.getElementById("fileInput").onchange = (event) => {
 
-iniciarChatMocambique();
+ const file = event.target.files[0];
+ if(!file) return;
+
+ const status = document.getElementById("fileStatus");
+ status.innerHTML = "";
+
+ selectedImageFile = null;
+ selectedDocumentFile = null;
+
+ if(file.type.startsWith("image/")){
+
+  selectedImageFile = file;
+
+  const preview = document.createElement("img");
+  preview.src = URL.createObjectURL(file);
+  preview.style.maxWidth = "180px";
+  preview.style.maxHeight = "180px";
+  preview.style.borderRadius = "10px";
+  preview.style.display = "block";
+  preview.style.marginTop = "8px";
+
+  status.textContent = "Fotografia selecionada: " + file.name;
+  status.appendChild(preview);
+  return;
+ }
+
+ const nomeArquivo=file.name.toLowerCase();
+
+if(
+ file.type === "application/pdf" ||
+ nomeArquivo.endsWith(".pdf") ||
+ file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
+ nomeArquivo.endsWith(".docx")
+){
+
+  if(file.size > 10 * 1024 * 1024){
+   status.textContent = "O PDF deve ter menos de 10 MB.";
+   event.target.value = "";
+   return;
+  }
+
+  selectedDocumentFile = file;
+  status.textContent = "Documento PDF selecionado: " + file.name;
+  return;
+ }
+
+ status.textContent = "Seleciona uma fotografia ou um PDF.";
+ event.target.value = "";
+};
+updateAccountUI();
+loadHistory();
+
+// EDITOR DE DOCUMENTOS WORD - VERSÃO MELHORADA
+(function () {
+  const botao = document.createElement("button");
+
+  botao.textContent = "📝 Editar documento Word";
+
+  botao.style.cssText = `
+    display:block;
+    width:100%;
+    padding:14px;
+    margin:15px 0;
+    background:#0878df;
+    color:white;
+    border:0;
+    border-radius:10px;
+    font-size:16px;
+    cursor:pointer;
+  `;
+
+  const ficheiro = document.createElement("input");
+  ficheiro.type = "file";
+  ficheiro.accept = ".docx";
+  ficheiro.style.display = "none";
+
+  document.body.appendChild(botao);
+  document.body.appendChild(ficheiro);
+
+  botao.onclick = () => ficheiro.click();
+
+  function definirTexto(no, valor) {
+    no.textContent = valor;
+
+    const espaco = "http://www.w3.org/XML/1998/namespace";
+
+    if (/^\s|\s$/.test(valor)) {
+      no.setAttributeNS(espaco, "xml:space", "preserve");
+    } else {
+      no.removeAttributeNS(espaco, "space");
+    }
+  }
+
+  function substituirNoParagrafo(paragrafo, procurar, novoTexto) {
+    const nos = Array.from(
+      paragrafo.getElementsByTagNameNS("*", "t")
+    );
+
+    const partes = [];
+    let textoCompleto = "";
+    let posicao = 0;
+
+    nos.forEach(no => {
+      const texto = no.textContent || "";
+
+      if (texto.length > 0) {
+        partes.push({
+          no,
+          inicio: posicao,
+          fim: posicao + texto.length
+        });
+
+        textoCompleto += texto;
+        posicao += texto.length;
+      }
+    });
+
+    if (!textoCompleto.includes(procurar)) return 0;
+
+    const ocorrencias = [];
+    let indice = 0;
+
+    while ((indice = textoCompleto.indexOf(procurar, indice)) !== -1) {
+      ocorrencias.push(indice);
+      indice += procurar.length;
+    }
+
+    for (let k = ocorrencias.length - 1; k >= 0; k--) {
+      const inicio = ocorrencias[k];
+      const fim = inicio + procurar.length;
+
+      const primeiro = partes.find(p =>
+        inicio >= p.inicio && inicio < p.fim
+      );
+
+      const ultimo = partes.find(p =>
+        fim - 1 >= p.inicio && fim - 1 < p.fim
+      );
+
+      if (!primeiro || !ultimo) continue;
+
+      const textoPrimeiro = primeiro.no.textContent;
+      const textoUltimo = ultimo.no.textContent;
+
+      const inicioLocal = inicio - primeiro.inicio;
+      const fimLocal = fim - ultimo.inicio;
+
+      if (primeiro === ultimo) {
+        definirTexto(
+          primeiro.no,
+          textoPrimeiro.slice(0, inicioLocal) +
+          novoTexto +
+          textoPrimeiro.slice(fimLocal)
+        );
+      } else {
+        definirTexto(
+          primeiro.no,
+          textoPrimeiro.slice(0, inicioLocal) + novoTexto
+        );
+
+        for (const parte of partes) {
+          if (
+            parte.inicio > primeiro.inicio &&
+            parte.inicio < ultimo.inicio
+          ) {
+            definirTexto(parte.no, "");
+          }
+        }
+
+        definirTexto(
+          ultimo.no,
+          textoUltimo.slice(fimLocal)
+        );
+      }
+    }
+
+    return ocorrencias.length;
+  }
+
+  ficheiro.onchange = async function () {
+    const file = ficheiro.files[0];
+
+    if (!file) return;
+
+    try {
+      if (!window.JSZip) {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+
+          script.src =
+            "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
+
+          script.onload = resolve;
+          script.onerror = reject;
+
+          document.head.appendChild(script);
+        });
+      }
+
+      const procurar = prompt(
+        "Escreve o texto que queres localizar:"
+      );
+
+      if (procurar === null || procurar.length === 0) return;
+
+      const novoTexto = prompt(
+        "Escreve o novo texto:"
+      );
+
+      if (novoTexto === null) return;
+
+      const zip = await JSZip.loadAsync(file);
+
+      let alteracoes = 0;
+      let ficheirosProcessados = 0;
+
+      for (const nome of Object.keys(zip.files)) {
+        if (!/^word\/.*\.xml$/i.test(nome)) continue;
+
+        if (zip.files[nome].dir) continue;
+
+        const xml = await zip.files[nome].async("string");
+
+        const documento = new DOMParser().parseFromString(
+          xml,
+          "application/xml"
+        );
+
+        if (documento.getElementsByTagName("parsererror").length) {
+          throw new Error("XML inválido no documento.");
+        }
+
+        const paragrafos = Array.from(
+          documento.getElementsByTagNameNS("*", "p")
+        );
+
+        let alteracoesFicheiro = 0;
+
+        paragrafos.forEach(paragrafo => {
+          alteracoesFicheiro += substituirNoParagrafo(
+            paragrafo,
+            procurar,
+            novoTexto
+          );
+        });
+
+        if (alteracoesFicheiro > 0) {
+          zip.file(
+            nome,
+            new XMLSerializer().serializeToString(documento)
+          );
+
+          alteracoes += alteracoesFicheiro;
+          ficheirosProcessados++;
+        }
+      }
+
+      if (alteracoes === 0) {
+        alert(
+          "Texto não encontrado. O documento original permanece intacto."
+        );
+        return;
+      }
+
+      const resultado = await zip.generateAsync({
+        type: "blob",
+        mimeType:
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      });
+
+      const url = URL.createObjectURL(resultado);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download =
+        file.name.replace(/\.docx$/i, "") + "-editado.docx";
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+
+      alert(
+        "Edição concluída!\n\n" +
+        "Substituições: " + alteracoes +
+        "\nFicheiros internos alterados: " + ficheirosProcessados +
+        "\n\nO documento original não foi substituído."
+      );
+
+    } catch (erro) {
+      console.error("Erro no editor Word:", erro);
+
+      alert(
+        "Não foi possível editar este documento Word. " +
+        "Verifica se o ficheiro DOCX é válido."
+      );
+
+    } finally {
+      ficheiro.value = "";
+    }
+  };
+})();
 
 </script>
 </body>
