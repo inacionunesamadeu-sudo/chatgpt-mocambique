@@ -1287,6 +1287,7 @@ function descarregarDocumento(blob,nome){
 }
 
 
+
 async function gerarPDFExtrato(texto){
 
  if(!window.PDFLib){
@@ -1295,23 +1296,22 @@ async function gerarPDFExtrato(texto){
 
  const pdf=await PDFLib.PDFDocument.create();
 
- const normal=await pdf.embedFont(
-  PDFLib.StandardFonts.Helvetica
- );
+ const normal=await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
+ const negrito=await pdf.embedFont(PDFLib.StandardFonts.HelveticaBold);
 
- const negrito=await pdf.embedFont(
-  PDFLib.StandardFonts.HelveticaBold
- );
-
- const paginaTamanho=[595.28,841.89];
+ const W=595.28;
+ const H=841.89;
  const margem=48;
- const largura=paginaTamanho[0]-(margem*2);
-
- let pagina;
- let y;
+ const largura=W-(margem*2);
 
  const azul=PDFLib.rgb(0.025,0.23,0.51);
  const cinza=PDFLib.rgb(0.35,0.38,0.42);
+ const textoCor=PDFLib.rgb(0.12,0.14,0.17);
+ const linhaCor=PDFLib.rgb(0.76,0.80,0.85);
+ const fundoCabecalho=PDFLib.rgb(0.90,0.94,0.98);
+
+ let pagina;
+ let y;
 
  function cabecalho(p){
 
@@ -1333,7 +1333,7 @@ async function gerarPDFExtrato(texto){
 
   p.drawLine({
    start:{x:margem,y:765},
-   end:{x:paginaTamanho[0]-margem,y:765},
+   end:{x:W-margem,y:765},
    thickness:1,
    color:azul
   });
@@ -1341,16 +1341,14 @@ async function gerarPDFExtrato(texto){
 
  function novaPagina(){
 
-  pagina=pdf.addPage(paginaTamanho);
-
+  pagina=pdf.addPage([W,H]);
   cabecalho(pagina);
-
   y=740;
  }
 
  novaPagina();
 
- function limparTexto(valor){
+ function limpar(valor){
 
   return String(valor)
    .replace(/\r/g,"")
@@ -1361,74 +1359,286 @@ async function gerarPDFExtrato(texto){
    .replace(/[^\x20-\xFF]/g," ");
  }
 
- function escrever(linha,fonte=normal,tamanho=10,espaco=15){
+ function quebrarTexto(valor,fonte,tamanho,max){
 
-  linha=limparTexto(linha);
-
-  const palavras=linha.split(/\s+/);
+  const palavras=limpar(valor).split(/\s+/);
+  const linhas=[];
   let atual="";
 
   for(const palavra of palavras){
 
-   const teste=atual
-    ? atual+" "+palavra
-    : palavra;
+   let partes=[palavra];
 
-   if(
-    fonte.widthOfTextAtSize(teste,tamanho)>largura
-    && atual
-   ){
+   // Dividir palavras muito compridas.
+   if(fonte.widthOfTextAtSize(palavra,tamanho)>max){
 
-    if(y<65){
-     novaPagina();
+    partes=[];
+    let parte="";
+
+    for(const letra of palavra){
+
+     if(fonte.widthOfTextAtSize(parte+letra,tamanho)>max && parte){
+      partes.push(parte);
+      parte=letra;
+     }else{
+      parte+=letra;
+     }
     }
 
-    pagina.drawText(atual,{
-     x:margem,
-     y:y,
-     size:tamanho,
-     font:fonte,
-     color:PDFLib.rgb(0.12,0.14,0.17)
-    });
+    if(parte) partes.push(parte);
+   }
 
-    y-=espaco;
-    atual=palavra;
+   for(const p of partes){
 
-   }else{
+    const teste=atual ? atual+" "+p : p;
 
-    atual=teste;
-
+    if(fonte.widthOfTextAtSize(teste,tamanho)>max && atual){
+     linhas.push(atual);
+     atual=p;
+    }else{
+     atual=teste;
+    }
    }
   }
 
-  if(atual){
+  if(atual) linhas.push(atual);
 
-   if(y<65){
-    novaPagina();
-   }
+  return linhas.length ? linhas : [""];
+ }
 
-   pagina.drawText(atual,{
+ function escreverParagrafo(valor,fonte,tamanho,espaco){
+
+  const linhas=quebrarTexto(
+   valor,
+   fonte,
+   tamanho,
+   largura
+  );
+
+  for(const linha of linhas){
+
+   if(y<65) novaPagina();
+
+   pagina.drawText(linha,{
     x:margem,
     y:y,
     size:tamanho,
     font:fonte,
-    color:PDFLib.rgb(0.12,0.14,0.17)
+    color:textoCor
    });
 
    y-=espaco;
   }
  }
 
+ function separarColunas(linha){
+
+  return linha.trim()
+   .replace(/^\|/,"")
+   .replace(/\|$/,"")
+   .split("|")
+   .map(c=>c.trim());
+ }
+
+ function linhaSeparadora(linha){
+
+  return /^\|?[\s:|-]+\|?$/.test(linha.trim())
+   && linha.includes("-");
+ }
+
+ function largurasTabela(cabecalho){
+
+  const pesos=cabecalho.map((c,i)=>{
+
+   const t=c.toLowerCase();
+
+   if(/nome|funcionário|funcionario/.test(t)) return 1.65;
+   if(/nif|id/.test(t)) return 0.85;
+   if(/abonos|descontos|líquido|liquido|mt|valor/.test(t)) return 1.05;
+
+   return Math.max(0.8,Math.min(c.length/10,1.3));
+  });
+
+  const total=pesos.reduce((a,b)=>a+b,0);
+
+  return pesos.map(p=>largura*p/total);
+ }
+
+ function desenharLinhaTabela(celulas,larguras,ehCabecalho){
+
+  const tamanho=ehCabecalho ? 7 : 7.2;
+  const fonte=ehCabecalho ? negrito : normal;
+  const padding=5;
+  const espacamento=9;
+
+  const textos=celulas.map((celula,i)=>
+   quebrarTexto(
+    celula,
+    fonte,
+    tamanho,
+    larguras[i]-(padding*2)
+   )
+  );
+
+  const maxLinhas=Math.max(
+   1,
+   ...textos.map(t=>t.length)
+  );
+
+  const altura=maxLinhas*espacamento+(padding*2);
+
+  let x=margem;
+
+  for(let i=0;i<larguras.length;i++){
+
+   const w=larguras[i];
+
+   if(ehCabecalho){
+
+    pagina.drawRectangle({
+     x:x,
+     y:y-altura,
+     width:w,
+     height:altura,
+     color:fundoCabecalho
+    });
+   }
+
+   pagina.drawRectangle({
+    x:x,
+    y:y-altura,
+    width:w,
+    height:altura,
+    borderColor:linhaCor,
+    borderWidth:0.6
+   });
+
+   for(let j=0;j<textos[i].length;j++){
+
+    pagina.drawText(textos[i][j],{
+     x:x+padding,
+     y:y-padding-tamanho-(j*espacamento),
+     size:tamanho,
+     font:fonte,
+     color:ehCabecalho ? azul : textoCor
+    });
+   }
+
+   x+=w;
+  }
+
+  y-=altura;
+ }
+
+ function desenharTabela(linhas){
+
+  const dados=linhas
+   .filter(l=>!linhaSeparadora(l))
+   .map(separarColunas)
+   .filter(c=>c.length>1);
+
+  if(dados.length<2){
+   return false;
+  }
+
+  const cabecalhoTabela=dados[0];
+  const larguras=largurasTabela(cabecalhoTabela);
+
+  desenharLinhaTabela(
+   cabecalhoTabela,
+   larguras,
+   true
+  );
+
+  for(let i=1;i<dados.length;i++){
+
+   const celulas=dados[i];
+
+   while(celulas.length<larguras.length){
+    celulas.push("");
+   }
+
+   if(celulas.length>larguras.length){
+    celulas.length=larguras.length;
+   }
+
+   const tamanho=7.2;
+   const padding=5;
+   let maxLinhas=1;
+
+   for(let j=0;j<celulas.length;j++){
+
+    const linhasCelula=quebrarTexto(
+     celulas[j],
+     normal,
+     tamanho,
+     larguras[j]-(padding*2)
+    );
+
+    maxLinhas=Math.max(maxLinhas,linhasCelula.length);
+   }
+
+   const altura=maxLinhas*9+10;
+
+   if(y-altura<65){
+
+    novaPagina();
+
+    desenharLinhaTabela(
+     cabecalhoTabela,
+     larguras,
+     true
+    );
+   }
+
+   desenharLinhaTabela(
+    celulas,
+    larguras,
+    false
+   );
+  }
+
+  return true;
+ }
+
  const linhas=String(texto)
   .replace(/\r/g,"")
   .split("\n");
 
- for(let linha of linhas){
+ let i=0;
 
-  linha=linha.trim();
+ while(i<linhas.length){
+
+  let linha=linhas[i].trim();
 
   if(!linha || linha==="---"){
    y-=6;
+   i++;
+   continue;
+  }
+
+  // Detectar blocos de tabelas Markdown.
+  if(
+   linha.includes("|") &&
+   linha.split("|").length>=3
+  ){
+
+   const bloco=[];
+
+   while(
+    i<linhas.length &&
+    linhas[i].trim().includes("|") &&
+    linhas[i].trim().split("|").length>=3
+   ){
+
+    bloco.push(linhas[i].trim());
+    i++;
+   }
+
+   if(desenharTabela(bloco)){
+    y-=10;
+   }
+
    continue;
   }
 
@@ -1438,55 +1648,37 @@ async function gerarPDFExtrato(texto){
    .replace(/^#{1,6}\s*/,"")
    .replace(/\*\*/g,"")
    .replace(/[*`]/g,"")
+   .replace(/^\s*[-•]\s*/,"- ")
    .trim();
 
   if(!linha){
+   i++;
    continue;
   }
 
   const titulo=eraTitulo ||
    /^(?:\d+[\.\)]\s|Resumo|Conclusão|Introdução|Detalhamento|Segurança Alimentar|Contribuição para|Matéria-Prima|O Futuro|Abonos|Descontos|Considerações|Limitações|Referências)/i.test(linha);
 
-  const lista=/^[-•]\s*/.test(linha);
-
-  if(lista){
-   linha="- "+linha.replace(/^[-•]\s*/,"");
-  }
-
   if(titulo){
-
    y-=5;
-
-   escrever(
-    linha,
-    negrito,
-    11,
-    17
-   );
-
+   escreverParagrafo(linha,negrito,11,17);
   }else{
-
-   escrever(
-    linha,
-    normal,
-    9.5,
-    14
-   );
-
+   escreverParagrafo(linha,normal,9.5,14);
   }
+
+  i++;
  }
 
- // Rodape e numeracao de todas as paginas.
-
+ // Rodape e numeracao.
  const paginas=pdf.getPages();
 
- paginas.forEach((p,i)=>{
+ paginas.forEach((p,index)=>{
 
   p.drawLine({
    start:{x:margem,y:43},
-   end:{x:paginaTamanho[0]-margem,y:43},
+   end:{x:W-margem,y:43},
    thickness:0.5,
-   color:PDFLib.rgb(0.75,0.78,0.82)
+   color:linhaCor
   });
 
   p.drawText("Documento informativo",{
@@ -1498,16 +1690,15 @@ async function gerarPDFExtrato(texto){
   });
 
   p.drawText(
-   "Pagina "+(i+1)+" de "+paginas.length,
+   "Pagina "+(index+1)+" de "+paginas.length,
    {
-    x:paginaTamanho[0]-margem-85,
+    x:W-margem-85,
     y:29,
     size:8,
     font:normal,
     color:cinza
    }
   );
-
  });
 
  const bytes=await pdf.save();
@@ -1516,6 +1707,7 @@ async function gerarPDFExtrato(texto){
   type:"application/pdf"
  });
 }
+
 
 // ========================================
 // EDITAR PDF DIGITAL
