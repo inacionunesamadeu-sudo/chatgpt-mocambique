@@ -1286,6 +1286,7 @@ function descarregarDocumento(blob,nome){
  setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 
+
 async function gerarPDFExtrato(texto){
 
  if(!window.PDFLib){
@@ -1303,98 +1304,211 @@ async function gerarPDFExtrato(texto){
  );
 
  const paginaTamanho=[595.28,841.89];
+ const margem=48;
+ const largura=paginaTamanho[0]-(margem*2);
 
- let pagina=pdf.addPage(paginaTamanho);
- let y=790;
+ let pagina;
+ let y;
 
- const margem=45;
- const largura=paginaTamanho[0]-90;
+ const azul=PDFLib.rgb(0.025,0.23,0.51);
+ const cinza=PDFLib.rgb(0.35,0.38,0.42);
 
- function novaPagina(){
-  pagina=pdf.addPage(paginaTamanho);
-  y=790;
+ function cabecalho(p){
+
+  p.drawText("DOCUMENTO INFORMATIVO",{
+   x:margem,
+   y:795,
+   size:15,
+   font:negrito,
+   color:azul
+  });
+
+  p.drawText("ChatGPT Mocambique - Projecto independente",{
+   x:margem,
+   y:777,
+   size:8,
+   font:normal,
+   color:cinza
+  });
+
+  p.drawLine({
+   start:{x:margem,y:765},
+   end:{x:paginaTamanho[0]-margem,y:765},
+   thickness:1,
+   color:azul
+  });
  }
 
- function escrever(texto,fonte=normal,tamanho=10.5,espaco=15){
+ function novaPagina(){
 
-  // Preservar caracteres portugueses compatíveis com a fonte.
-  texto=String(texto)
+  pagina=pdf.addPage(paginaTamanho);
+
+  cabecalho(pagina);
+
+  y=740;
+ }
+
+ novaPagina();
+
+ function limparTexto(valor){
+
+  return String(valor)
+   .replace(/\r/g,"")
    .replace(/[–—]/g,"-")
    .replace(/[“”]/g,'"')
    .replace(/[‘’]/g,"'")
+   .replace(/…/g,"...")
    .replace(/[^\x20-\xFF]/g," ");
+ }
 
-  const palavras=texto.split(/\s+/);
-  let linha="";
+ function escrever(linha,fonte=normal,tamanho=10,espaco=15){
+
+  linha=limparTexto(linha);
+
+  const palavras=linha.split(/\s+/);
+  let atual="";
 
   for(const palavra of palavras){
 
-   const teste=linha ? linha+" "+palavra : palavra;
+   const teste=atual
+    ? atual+" "+palavra
+    : palavra;
 
-   if(fonte.widthOfTextAtSize(teste,tamanho)>largura && linha){
-    if(y<55) novaPagina();
+   if(
+    fonte.widthOfTextAtSize(teste,tamanho)>largura
+    && atual
+   ){
 
-    pagina.drawText(linha,{
+    if(y<65){
+     novaPagina();
+    }
+
+    pagina.drawText(atual,{
      x:margem,
      y:y,
      size:tamanho,
-     font:fonte
+     font:fonte,
+     color:PDFLib.rgb(0.12,0.14,0.17)
     });
 
     y-=espaco;
-    linha=palavra;
+    atual=palavra;
+
    }else{
-    linha=teste;
+
+    atual=teste;
+
    }
   }
 
-  if(linha){
-   if(y<55) novaPagina();
+  if(atual){
 
-   pagina.drawText(linha,{
+   if(y<65){
+    novaPagina();
+   }
+
+   pagina.drawText(atual,{
     x:margem,
     y:y,
     size:tamanho,
-    font:fonte
+    font:fonte,
+    color:PDFLib.rgb(0.12,0.14,0.17)
    });
 
    y-=espaco;
   }
  }
 
- escrever("MAPA DE REMUNERAÇÃO INDIVIDUAL",negrito,15,24);
- escrever("EXTRATO INFORMATIVO DE DADOS EXTRAÍDOS",negrito,10,19);
- escrever("Documento informativo - Não constitui folha salarial oficial.",normal,9,22);
-
- y-=8;
-
- const linhas=texto
+ const linhas=String(texto)
   .replace(/\r/g,"")
   .split("\n");
 
  for(let linha of linhas){
 
-  linha=linha
-   .replace(/\*\*/g,"")
-   .replace(/[*`]/g,"")
-   .replace(/^#{1,6}\s*/,"")
-   .replace(/^\s*[-•]\s*/,"")
-   .trim();
+  linha=linha.trim();
 
-  if(!linha || linha==="---") {
-   y-=5;
+  if(!linha || linha==="---"){
+   y-=6;
    continue;
   }
 
-  const titulo=/^(1\.|2\.|3\.|4\.|Dados de|Resumo Financeiro|Detalhamento|Abonos|Descontos)/i.test(linha);
+  const eraTitulo=/^#{1,6}\s*/.test(linha);
 
-  escrever(
-   linha,
-   titulo ? negrito : normal,
-   titulo ? 10.5 : 9.5,
-   titulo ? 18 : 14
-  );
+  linha=linha
+   .replace(/^#{1,6}\s*/,"")
+   .replace(/\*\*/g,"")
+   .replace(/[*`]/g,"")
+   .trim();
+
+  if(!linha){
+   continue;
+  }
+
+  const titulo=eraTitulo ||
+   /^(?:\d+[\.\)]\s|Resumo|Conclusão|Introdução|Detalhamento|Segurança Alimentar|Contribuição para|Matéria-Prima|O Futuro|Abonos|Descontos|Considerações|Limitações|Referências)/i.test(linha);
+
+  const lista=/^[-•]\s*/.test(linha);
+
+  if(lista){
+   linha="- "+linha.replace(/^[-•]\s*/,"");
+  }
+
+  if(titulo){
+
+   y-=5;
+
+   escrever(
+    linha,
+    negrito,
+    11,
+    17
+   );
+
+  }else{
+
+   escrever(
+    linha,
+    normal,
+    9.5,
+    14
+   );
+
+  }
  }
+
+ // Rodape e numeracao de todas as paginas.
+
+ const paginas=pdf.getPages();
+
+ paginas.forEach((p,i)=>{
+
+  p.drawLine({
+   start:{x:margem,y:43},
+   end:{x:paginaTamanho[0]-margem,y:43},
+   thickness:0.5,
+   color:PDFLib.rgb(0.75,0.78,0.82)
+  });
+
+  p.drawText("Documento informativo",{
+   x:margem,
+   y:29,
+   size:8,
+   font:normal,
+   color:cinza
+  });
+
+  p.drawText(
+   "Pagina "+(i+1)+" de "+paginas.length,
+   {
+    x:paginaTamanho[0]-margem-85,
+    y:29,
+    size:8,
+    font:normal,
+    color:cinza
+   }
+  );
+
+ });
 
  const bytes=await pdf.save();
 
