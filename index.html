@@ -1015,77 +1015,70 @@ function editarImagemLocal(file, pedido){
 }
 
 
+
 async function extrairTextoPDF(file){
-
- if(!window.pdfjsLib){
-  throw new Error("O leitor de PDF não foi carregado.");
- }
-
- if(!window.Tesseract){
-  throw new Error("A biblioteca OCR não foi carregada. Verifica a ligação à internet.");
- }
-
- const dados=await file.arrayBuffer();
-
- const documento=await pdfjsLib.getDocument({
-  data:dados
- }).promise;
-
- let texto="";
-
- const totalPaginas=Math.min(documento.numPages,20);
-
- for(let numero=1;numero<=totalPaginas;numero++){
-
-  const pagina=await documento.getPage(numero);
-  const conteudo=await pagina.getTextContent();
-
-  let textoPagina=conteudo.items
-   .map(item=>item.str)
-   .join(" ")
-   .trim();
-
-  // Se não houver texto, tenta reconhecer a página com OCR.
-  if(!textoPagina){
-
-   const escala=1.5;
-
-   const viewport=pagina.getViewport({
-    scale:escala
-   });
-
-   const canvas=document.createElement("canvas");
-   const contexto=canvas.getContext("2d");
-
-   canvas.width=viewport.width;
-   canvas.height=viewport.height;
-
-   await pagina.render({
-    canvasContext:contexto,
-    viewport:viewport
-   }).promise;
-
-   const resultado=await Tesseract.recognize(
-    canvas,
-    "por+eng"
-   );
-
-   textoPagina=resultado.data.text || "";
-
-   canvas.width=0;
-   canvas.height=0;
+  if(!window.pdfjsLib){
+    throw new Error("A biblioteca PDF.js não foi carregada.");
   }
 
-  texto+="\n\nPágina "+numero+":\n"+textoPagina;
+  const dados = await file.arrayBuffer();
+  const documento = await pdfjsLib.getDocument({data:dados}).promise;
 
-  if(texto.length>=25000){
-   texto=texto.substring(0,25000);
-   break;
+  let texto = "";
+  const totalPaginas = Math.min(documento.numPages, 20);
+
+  for(let numeroPagina = 1; numeroPagina <= totalPaginas; numeroPagina++){
+    const pagina = await documento.getPage(numeroPagina);
+    const conteudo = await pagina.getTextContent();
+
+    let textoPagina = conteudo.items
+      .map(item => item.str || "")
+      .join(" ")
+      .trim();
+
+    // Só utiliza OCR quando a página não contém texto extraível.
+    if(!textoPagina){
+      if(!window.Tesseract){
+        throw new Error(
+          "Este PDF contém páginas digitalizadas, mas a biblioteca OCR não carregou. Verifica a internet e tenta novamente."
+        );
+      }
+
+      const escala = 1.5;
+      const viewport = pagina.getViewport({scale:escala});
+      const canvas = document.createElement("canvas");
+      const contexto = canvas.getContext("2d");
+
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+
+      await pagina.render({
+        canvasContext:contexto,
+        viewport:viewport
+      }).promise;
+
+      const imagem = canvas.toDataURL("image/png");
+
+      const resultado = await Tesseract.recognize(
+        imagem,
+        "por"
+      );
+
+      textoPagina = resultado.data.text || "";
+    }
+
+    texto += "\n\n--- Página " + numeroPagina + " ---\n";
+    texto += textoPagina;
+
+    if(texto.length >= 25000){
+      texto = texto.substring(0,25000);
+      break;
+    }
   }
- }
 
- return texto;
+  return texto;
 }
+
 
 async function extrairTextoWord(file){
 
@@ -1729,58 +1722,80 @@ if(!imageFile){
   return;
  }
 }
+
 // ===== GERAR PDF A PARTIR DA RESPOSTA ANTERIOR =====
+
 if(
  !imageFile &&
  !documentFile &&
  /pdf|ficheiro em pdf|gerar pdf|criar pdf/i.test(text)
 ){
- const conversaAtual=conversations.find(c=>c.id===currentConversationId);
+
+ const conversaAtual=conversations.find(
+  c=>c.id===currentConversationId
+ );
 
  const mensagensFonte=conversaAtual
   ? conversaAtual.messages
-  : conversations.slice().reverse().flatMap(c=>c.messages);
+  : [];
 
  const respostaAnterior=mensagensFonte
   .filter(m=>m.type==="bot")
   .reverse()
-  .find(m=>/MAIDA NORDINE JUMA SAMATA/i.test(m.text));
+  .find(m=>m.text && m.text.trim().length>0);
 
  if(!respostaAnterior){
-  const aviso="Não encontrei a extração anterior da Maida nesta conversa. Recupera primeiro a resposta com os dados individuais.";
+
+  const aviso=
+   "Não encontrei uma resposta anterior para transformar em PDF. Faz primeiro uma pergunta e depois pede para gerar o PDF.";
+
   addMessage(aviso,"bot");
   storeMessage(aviso,"bot");
+
   question.value="";
   return;
  }
 
  try{
-  const blob=await gerarPDFExtrato(respostaAnterior.text);
+
+  const blob=await gerarPDFExtrato(
+   respostaAnterior.text
+  );
+
   const url=URL.createObjectURL(blob);
   const link=document.createElement("a");
 
   link.href=url;
-  link.download="Extrato_Maida_Nordine_Juma_Samata.pdf";
+  link.download="Documento_ChatGPT_Mocambique.pdf";
 
   document.body.appendChild(link);
   link.click();
   link.remove();
 
-  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  setTimeout(()=>{
+   URL.revokeObjectURL(url);
+  },60000);
 
-  const sucesso="O PDF informativo da Maida foi gerado. Verifica os teus downloads.";
+  const sucesso=
+   "O teu documento PDF informativo foi gerado com sucesso. Verifica a pasta de downloads do telefone. O conteúdo da resposta original foi preservado.";
+
   addMessage(sucesso,"bot");
   storeMessage(sucesso,"bot");
 
  }catch(error){
-  const falha="Não foi possível gerar o PDF: "+error.message;
+
+  const falha=
+   "Não foi possível gerar o PDF: "+error.message;
+
   addMessage(falha,"bot");
   storeMessage(falha,"bot");
+
  }
 
  question.value="";
  return;
 }
+
  question.value="";
 selectedImageFile=null;
 selectedDocumentFile=null;
