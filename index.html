@@ -1157,7 +1157,7 @@ ${conteudo}
 `;
 
  const response=await fetch(
-  SUPABASE_URL+"/functions/v1/chat-mocambique",
+  SUPABASE_URL+"/functions/v1/documentos-mocambique",
   {
    method:"POST",
    headers:{
@@ -1852,7 +1852,7 @@ if(imageFile){
   throw new Error("Não foi encontrado texto neste documento.");
  }
 
- endpoint=SUPABASE_URL+"/functions/v1/chat-mocambique";
+ endpoint=SUPABASE_URL+"/functions/v1/documentos-mocambique";
 
  const mensagensAnteriores=getCurrentConversation().messages
   .slice(0,-1)
@@ -1865,12 +1865,11 @@ if(imageFile){
    (memoria
     ? "MEMÓRIA GERAL DO UTILIZADOR:\n"+memoria+"\n\n"
     : "")
-   +"O utilizador enviou o seguinte documento: "+documentFile.name
-   +"\n\nPEDIDO DO UTILIZADOR:\n"+(text || "Analisa e resume este documento.")
-   +"\n\nCONTEÚDO EXTRAÍDO DO DOCUMENTO:\n"+textoDocumento,
+   +(text || "Analisa e resume este documento."),
+  documentText:textoDocumento,
+  fileName:documentFile.name,
   history:mensagensAnteriores
  };
-
 }else{
 
  endpoint=SUPABASE_URL+"/functions/v1/chat-mocambique";
