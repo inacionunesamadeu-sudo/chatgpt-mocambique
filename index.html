@@ -823,19 +823,28 @@ async function copyText(text){
  }
 }
 function speakText(text){
- if(!("speechSynthesis" in window)){
-  alert("O teu navegador não suporta leitura de voz.");
-  return;
+ try{
+  if(window.Android && typeof Android.ouvir === "function"){
+   Android.ouvir(String(text));
+   return;
+  }
+
+  if(!("speechSynthesis" in window)){
+   alert("Leitura de voz indisponível.");
+   return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const fala = new SpeechSynthesisUtterance(text);
+  fala.lang = "pt-PT";
+  fala.rate = 0.9;
+  fala.pitch = 1;
+
+  window.speechSynthesis.speak(fala);
+ }catch(error){
+  alert("Erro ao iniciar a leitura.");
  }
-
- window.speechSynthesis.cancel();
-
- const fala = new SpeechSynthesisUtterance(text);
- fala.lang = "pt-PT";
- fala.rate = 0.9;
- fala.pitch = 1;
-
- window.speechSynthesis.speak(fala);
 }
 function storeMessage(text,type){
  const c=getCurrentConversation();
@@ -901,19 +910,24 @@ function saveGeneralMemory(information){
 }
 
 function stopVoice(){
- if("speechSynthesis" in window){
-  window.speechSynthesis.cancel();
-  window.speechSynthesis.pause();
- }
-
- if(listening && voiceRecognition){
-  voiceRecognition.stop();
-  listening=false;
-
-  const micButton=document.getElementById("micButton");
-  if(micButton){
-   micButton.textContent="🎤";
+ try{
+  if(window.Android && typeof Android.parar === "function"){
+   Android.parar();
+  }else if("speechSynthesis" in window){
+   window.speechSynthesis.cancel();
   }
+
+  if(listening && voiceRecognition){
+   voiceRecognition.stop();
+   listening=false;
+
+   const micButton=document.getElementById("micButton");
+   if(micButton){
+    micButton.textContent="🎤";
+   }
+  }
+ }catch(error){
+  console.log("Erro ao parar voz:",error);
  }
 }
 // ===== EDIÇÃO DE IMAGENS =====
