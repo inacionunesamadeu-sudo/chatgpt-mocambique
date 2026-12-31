@@ -19,13 +19,6 @@ jobs:
       - name: Install Bubblewrap
         run: npm install -g @bubblewrap/cli
 
-      - name: Build Android APK
+      - name: Build Android TWA
         run: |
           bubblewrap init --manifest=https://inacionunesamadeu-sudo.github.io/chatgpt-mocambique/manifest.json
-          bubblewrap build
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: ChatGPT-Mocambique-APK
-          path: app-release-signed.apk
