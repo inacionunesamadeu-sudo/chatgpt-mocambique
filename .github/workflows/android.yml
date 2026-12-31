@@ -361,17 +361,25 @@ webView.addJavascriptInterface(new Object() {
               }
 
               @Override
-              protected void onDestroy() {
-                  if (fileCallback != null) {
-                      fileCallback.onReceiveValue(null);
-                      fileCallback = null;
-                  }
-                  if (webView != null) {
-                      webView.destroy();
-                      webView = null;
-                  }
-                  super.onDestroy();
-              }
+protected void onDestroy() {
+    if (fileCallback != null) {
+        fileCallback.onReceiveValue(null);
+        fileCallback = null;
+    }
+
+    if (webView != null) {
+        webView.destroy();
+        webView = null;
+    }
+
+    if (textToSpeech != null) {
+        textToSpeech.stop();
+        textToSpeech.shutdown();
+        textToSpeech = null;
+    }
+
+    super.onDestroy();
+}
           }
           EOF
 
