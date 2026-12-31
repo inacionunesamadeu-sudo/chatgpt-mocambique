@@ -1,5 +1,4 @@
-name: ChatGPT-Mocambique-APK-v10.3
-on:
+name: Construir APK ChatGPT Mocambique
   workflow_dispatch:
   push:
     paths:
@@ -533,6 +532,6 @@ versionName '10.3'
       - name: Guardar APK
         uses: actions/upload-artifact@v4
         with:
-          name: ChatGPT-Mocambique-APK-v10.2
+          name: name: ChatGPT-Mocambique-APK-v10.3
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
