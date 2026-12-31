@@ -1218,6 +1218,49 @@ ${conteudo}
  };
 }
 // DESCARREGAR CÓPIA
+function mostrarPropostaEdicao(changes,file,appendText=""){
+
+ let resumo="";
+
+ if(changes && changes.length){
+  resumo=changes.map(c=>
+   "Substituir: "+c.oldText+"\nPor: "+c.newText
+  ).join("\n\n");
+ }
+
+ if(appendText){
+  resumo+="\n\nAcrescentar no final:\n"+appendText;
+ }
+
+ if(!resumo.trim()){
+  alert("Não foram identificadas alterações.");
+  return;
+ }
+
+ const confirmar=confirm(
+  "PROPOSTA DE EDIÇÃO DO DOCUMENTO\n\n"+
+  resumo+
+  "\n\nDesejas aplicar estas alterações?"
+ );
+
+ if(!confirmar) return;
+
+ (async()=>{
+  try{
+   const blob=await editarWordDocumento(
+    file,
+    changes || [],
+    appendText || ""
+   );
+
+   await descarregarDocumento(blob,file.name);
+
+   alert("Documento Word editado e enviado para transferência.");
+  }catch(error){
+   alert("Erro ao editar documento: "+error.message);
+  }
+ })();
+}
 function descarregarDocumento(blob,nome){
 
  const url=URL.createObjectURL(blob);
