@@ -1125,7 +1125,7 @@ let repetirPedido = false;
 // ========================================
 
 function pedidoEhEdicao(texto){
- return /altera|alterar|edita|editar|substitui|substituir|corrige|corrigir|actualiza|atualiza|modifica|modificar/i.test(texto);
+  return /altera|alterar|edita|editar|substitui|substituir|corrige|corrigir|actualiza|atualiza|modifica|modificar|acrescenta|acrescentar|adiciona|adicionar|insere|inserir|inclui|incluir/i.test(texto);
 }
 
 // ANALISAR DOCUMENTO E PREPARAR ALTERAÇÕES
@@ -1145,7 +1145,11 @@ Não inventes valores.
 Não alteres campos não solicitados.
 Não executes as alterações.
 
-Devolve exclusivamente JSON válido:
+Se o utilizador pedir para acrescentar, adicionar,
+inserir ou incluir texto no final de um documento Word,
+coloca esse texto no campo appendText.
+
+Devolve exclusivamente JSON válido neste formato:
 
 {
  "changes":[
@@ -1153,11 +1157,15 @@ Devolve exclusivamente JSON válido:
    "oldText":"texto exacto encontrado",
    "newText":"novo texto"
   }
- ]
+ ],
+ "appendText":"texto a acrescentar no final"
 }
 
-Se não conseguires identificar o texto exacto:
-{"changes":[]}
+Se não houver alterações de substituição, usa:
+"changes":[]
+
+Se não houver texto para acrescentar, usa:
+"appendText":""
 
 PEDIDO:
 ${pedido}
@@ -1202,88 +1210,13 @@ ${conteudo}
   throw new Error("Resposta de análise inválida.");
  }
 
- return dados.changes;
-}
-
-// MOSTRAR PROPOSTA E PEDIR CONFIRMAÇÃO
-function mostrarPropostaEdicao(changes,file){
-
- const area=document.createElement("div");
- area.className="message bot";
-
- const titulo=document.createElement("h3");
- titulo.textContent="Pré-visualização das alterações";
- area.appendChild(titulo);
-
- if(!changes.length){
-  area.appendChild(document.createTextNode(
-   "Não foi possível localizar os campos com segurança."
-  ));
-  messages.appendChild(area);
-  return;
- }
-
- changes.forEach(item=>{
-
-  const bloco=document.createElement("div");
-  bloco.style.cssText=
-   "padding:10px;margin:10px 0;border:1px solid #aaa;border-radius:8px;";
-
-  const antigo=document.createElement("p");
-  antigo.textContent="Original: "+item.oldText;
-
-  const novo=document.createElement("p");
-  novo.textContent="Novo: "+item.newText;
-
-  bloco.appendChild(antigo);
-  bloco.appendChild(novo);
-  area.appendChild(bloco);
- });
-
- const aviso=document.createElement("p");
- aviso.textContent=
-  "O original será preservado. Será criada uma cópia alterada.";
-
- area.appendChild(aviso);
-
- const confirmar=document.createElement("button");
- confirmar.textContent="Confirmar e gerar cópia";
-
- confirmar.onclick=async()=>{
-
-  confirmar.disabled=true;
-
-  try{
-
-   const word=file.name.toLowerCase().endsWith(".docx");
-
-   const blob=word
-    ? await editarWordDocumento(file,changes)
-    : await editarPDFDocumento(file,changes);
-
-   descarregarDocumento(blob,file.name);
-
-   aviso.textContent="Cópia gerada com sucesso.";
-
-  }catch(error){
-
-   aviso.textContent="Erro: "+error.message;
-   confirmar.disabled=false;
-  }
+ return {
+  changes:dados.changes,
+  appendText:typeof dados.appendText==="string"
+   ? dados.appendText
+   : ""
  };
-
- const cancelar=document.createElement("button");
- cancelar.textContent="Cancelar";
- cancelar.style.marginLeft="8px";
-
- cancelar.onclick=()=>area.remove();
-
- area.appendChild(confirmar);
- area.appendChild(cancelar);
-
- messages.appendChild(area);
 }
-
 // DESCARREGAR CÓPIA
 function descarregarDocumento(blob,nome){
 
@@ -1836,7 +1769,7 @@ async function editarPDFDocumento(file,changes){
 // EDITAR WORD DOCX
 // ========================================
 
-async function editarWordDocumento(file,changes){
+async function editarWordDocumento(file,changes=[],appendText=""){
 
  if(!window.JSZip){
   throw new Error("Biblioteca JSZip não carregada.");
@@ -1848,7 +1781,7 @@ async function editarWordDocumento(file,changes){
   /^word\/(document|header\d*|footer\d*|footnotes|endnotes)\.xml$/.test(nome)
  );
 
- const escapeXML=valor=>valor
+ const escapeXML=valor=>String(valor)
   .replace(/&/g,"&amp;")
   .replace(/</g,"&lt;")
   .replace(/>/g,"&gt;")
@@ -1881,11 +1814,33 @@ async function editarWordDocumento(file,changes){
   }
 
   if(total!==1){
-   throw new Error(
-    "Texto não encontrado numa sequência única do Word: "+
-    change.oldText
-   );
+   throw new Error("Texto não encontrado no Word: "+change.oldText);
   }
+ }
+
+ if(appendText && String(appendText).trim()){
+
+  const documento=zip.file("word/document.xml");
+
+  if(!documento){
+   throw new Error("Documento Word não encontrado.");
+  }
+
+  let xml=await documento.async("string");
+
+  const paragrafos=String(appendText).split(/\r?\n/).map(linha=>
+   '<w:p><w:r><w:t xml:space="preserve">'+
+   escapeXML(linha)+
+   '</w:t></w:r></w:p>'
+  ).join("");
+
+  if(!xml.includes("</w:body>")){
+   throw new Error("Não foi possível localizar o final do documento Word.");
+  }
+
+  xml=xml.replace("</w:body>",paragrafos+"</w:body>");
+
+  zip.file("word/document.xml",xml);
  }
 
  return await zip.generateAsync({
@@ -1893,7 +1848,6 @@ async function editarWordDocumento(file,changes){
   mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"
  });
 }
-
 async function sendMessage(){
 
  const text = question.value.trim();
@@ -2169,17 +2123,21 @@ if(imageFile){
 
   waiting.textContent="A analisar as alterações solicitadas...";
 
-  const changes=await analisarEdicaoDocumento(
+  const dadosEdicao=await analisarEdicaoDocumento(
    documentFile,
    text
   );
 
   waiting.remove();
 
-  mostrarPropostaEdicao(changes,documentFile);
+  mostrarPropostaEdicao(
+   dadosEdicao.changes,
+   documentFile,
+   dadosEdicao.appendText
+  );
 
   return;
- }
+}
  const isWord=documentFile.name.toLowerCase().endsWith(".docx");
 
  const textoDocumento=isWord
