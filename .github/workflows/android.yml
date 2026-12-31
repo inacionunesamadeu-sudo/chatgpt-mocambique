@@ -1,10 +1,11 @@
 
 name: Construir APK ChatGPT Mocambique
+
+on:
   workflow_dispatch:
   push:
     paths:
       - '.github/workflows/android.yml'
-
 permissions:
   contents: read
 
@@ -533,6 +534,6 @@ jobs:
       - name: Guardar APK
         uses: actions/upload-artifact@v4
         with:
-          name: name: ChatGPT-Mocambique-APK-v10.3
+          name: ChatGPT-Mocambique-APK-v10.3
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
