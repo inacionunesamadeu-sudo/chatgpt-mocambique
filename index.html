@@ -1261,26 +1261,62 @@ function mostrarPropostaEdicao(changes,file,appendText=""){
   }
  })();
 }
-function descarregarDocumento(blob,nome){
+async function descarregarDocumento(blob,nome){
+
+ const extensao=nome.toLowerCase().endsWith(".docx")
+  ?"docx":"pdf";
+
+ const filename=nome.replace(/\.(pdf|docx)$/i,"")
+  +"_EDITADO."+extensao;
+
+ const mimeType=extensao==="docx"
+  ?"application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+  :"application/pdf";
+
+ if(window.Android &&
+    typeof window.Android.guardarFicheiro==="function"){
+
+  const base64=await new Promise((resolve,reject)=>{
+   const reader=new FileReader();
+
+   reader.onload=()=>{
+    resolve(String(reader.result).split(",")[1]);
+   };
+
+   reader.onerror=()=>{
+    reject(new Error("Falha ao preparar o documento."));
+   };
+
+   reader.readAsDataURL(blob);
+  });
+
+  const guardado=window.Android.guardarFicheiro(
+   base64,
+   filename,
+   mimeType
+  );
+
+  if(!guardado){
+   throw new Error("O Android não conseguiu guardar o documento.");
+  }
+
+  return true;
+ }
 
  const url=URL.createObjectURL(blob);
  const link=document.createElement("a");
 
- const base=nome.replace(/\.(pdf|docx)$/i,"");
-
  link.href=url;
- link.download=base+"_EDITADO."+
-  (nome.toLowerCase().endsWith(".docx")?"docx":"pdf");
+ link.download=filename;
 
  document.body.appendChild(link);
  link.click();
  link.remove();
 
  setTimeout(()=>URL.revokeObjectURL(url),30000);
+
+ return true;
 }
-
-
-
 async function gerarPDFExtrato(texto){
 
  if(!window.PDFLib){
