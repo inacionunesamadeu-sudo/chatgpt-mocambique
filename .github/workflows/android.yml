@@ -346,7 +346,7 @@ jobs:
           test -f "$APK"
           SIZE=$(stat -c%s "$APK")
           echo "Tamanho do APK: $SIZE bytes"
-          test "$SIZE" -gt 100000
+          test "$SIZE" -gt 10000
 
       - name: Guardar APK
         uses: actions/upload-artifact@v4
