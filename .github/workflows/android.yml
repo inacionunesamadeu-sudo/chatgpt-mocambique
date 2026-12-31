@@ -1,31 +1,31 @@
-name: Build ChatGPT Mocambique APK
+name: Construir APK ChatGPT Mocambique
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/android.yml'
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Obter repositorio
         uses: actions/checkout@v4
 
-      - name: Setup Java
+      - name: Configurar Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: '17'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 8.7
-
-      - name: Create Android project
+      - name: Criar projecto Android
         run: |
           mkdir -p app/src/main/java/mz/inacio/chatgptmocambique
-          mkdir -p app/src/main/res/values
 
           cat > settings.gradle <<'EOF'
           pluginManagement {
@@ -56,33 +56,47 @@ jobs:
           plugins {
               id 'com.android.application'
           }
+
           android {
               namespace 'mz.inacio.chatgptmocambique'
               compileSdk 35
+
               defaultConfig {
                   applicationId 'mz.inacio.chatgptmocambique'
                   minSdk 23
                   targetSdk 35
-                  versionCode 10
-                  versionName '10.0'
+                  versionCode 11
+                  versionName '10.1'
               }
           }
           EOF
 
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
               <uses-permission android:name="android.permission.INTERNET"/>
+              <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+
+              <uses-feature
+                  android:name="android.hardware.microphone"
+                  android:required="false"/>
+
               <application
-                  android:theme="@android:style/Theme.Material.Light.NoActionBar"
+                  android:allowBackup="true"
                   android:label="ChatGPT Moçambique"
-                  android:usesCleartextTraffic="false">
+                  android:usesCleartextTraffic="false"
+                  android:theme="@android:style/Theme.Material.Light.NoActionBar">
+
                   <activity
                       android:name=".MainActivity"
-                      android:exported="true">
+                      android:exported="true"
+                      android:configChanges="orientation|screenSize|keyboardHidden">
+
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN"/>
                           <category android:name="android.intent.category.LAUNCHER"/>
                       </intent-filter>
+
                   </activity>
               </application>
           </manifest>
@@ -91,43 +105,252 @@ jobs:
           cat > app/src/main/java/mz/inacio/chatgptmocambique/MainActivity.java <<'EOF'
           package mz.inacio.chatgptmocambique;
 
+          import android.Manifest;
           import android.app.Activity;
+          import android.app.DownloadManager;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.pm.PackageManager;
+          import android.net.Uri;
           import android.os.Bundle;
+          import android.os.Environment;
+          import android.util.Log;
+          import android.webkit.CookieManager;
+          import android.webkit.DownloadListener;
+          import android.webkit.PermissionRequest;
+          import android.webkit.ValueCallback;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
-          import android.webkit.WebSettings;
+          import android.webkit.ConsoleMessage;
+          import android.webkit.URLUtil;
+          import android.widget.Toast;
 
           public class MainActivity extends Activity {
               private WebView webView;
+              private ValueCallback<Uri[]> fileCallback;
+              private PermissionRequest pendingPermission;
+              private static final int FILE_REQUEST = 100;
+              private static final int AUDIO_REQUEST = 101;
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
+
                   webView = new WebView(this);
+
                   WebSettings settings = webView.getSettings();
                   settings.setJavaScriptEnabled(true);
                   settings.setDomStorageEnabled(true);
+                  settings.setDatabaseEnabled(true);
+                  settings.setAllowFileAccess(true);
+                  settings.setJavaScriptCanOpenWindowsAutomatically(true);
+                  settings.setMediaPlaybackRequiresUserGesture(false);
+
                   webView.setWebViewClient(new WebViewClient());
+
+                  webView.setWebChromeClient(new WebChromeClient() {
+
+                      @Override
+                      public boolean onShowFileChooser(
+                              WebView view,
+                              ValueCallback<Uri[]> callback,
+                              FileChooserParams params) {
+
+                          if (fileCallback != null) {
+                              fileCallback.onReceiveValue(null);
+                          }
+
+                          fileCallback = callback;
+
+                          try {
+                              Intent intent = params.createIntent();
+                              startActivityForResult(intent, FILE_REQUEST);
+                              return true;
+                          } catch (Exception e) {
+                              fileCallback = null;
+                              Toast.makeText(
+                                  MainActivity.this,
+                                  "Não foi possível abrir os ficheiros.",
+                                  Toast.LENGTH_SHORT
+                              ).show();
+                              return false;
+                          }
+                      }
+
+                      @Override
+                      public void onPermissionRequest(PermissionRequest request) {
+                          runOnUiThread(() -> {
+                              boolean asksForAudio = false;
+
+                              for (String resource : request.getResources()) {
+                                  if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource)) {
+                                      asksForAudio = true;
+                                  }
+                              }
+
+                              if (!asksForAudio) {
+                                  request.deny();
+                                  return;
+                              }
+
+                              if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
+                                      == PackageManager.PERMISSION_GRANTED) {
+                                  request.grant(new String[]{
+                                      PermissionRequest.RESOURCE_AUDIO_CAPTURE
+                                  });
+                              } else {
+                                  pendingPermission = request;
+                                  requestPermissions(
+                                      new String[]{Manifest.permission.RECORD_AUDIO},
+                                      AUDIO_REQUEST
+                                  );
+                              }
+                          });
+                      }
+
+                      @Override
+                      public boolean onConsoleMessage(ConsoleMessage message) {
+                          Log.d("ChatGPTWeb", message.message());
+                          return true;
+                      }
+                  });
+
+                  webView.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
+                      try {
+                          String filename = URLUtil.guessFileName(
+                              url, contentDisposition, mimeType
+                          );
+
+                          DownloadManager.Request request =
+                              new DownloadManager.Request(Uri.parse(url));
+
+                          request.setTitle(filename);
+                          request.setDescription("A transferir ficheiro...");
+                          request.setNotificationVisibility(
+                              DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
+                          );
+                          request.setDestinationInExternalPublicDir(
+                              Environment.DIRECTORY_DOWNLOADS, filename
+                          );
+
+                          String cookies = CookieManager.getInstance().getCookie(url);
+                          if (cookies != null) {
+                              request.addRequestHeader("Cookie", cookies);
+                          }
+
+                          DownloadManager manager = (DownloadManager)
+                              getSystemService(Context.DOWNLOAD_SERVICE);
+                          manager.enqueue(request);
+
+                          Toast.makeText(
+                              this, "Transferência iniciada.",
+                              Toast.LENGTH_SHORT
+                          ).show();
+
+                      } catch (Exception e) {
+                          Toast.makeText(
+                              this, "Erro ao transferir ficheiro.",
+                              Toast.LENGTH_SHORT
+                          ).show();
+                      }
+                  });
+
                   setContentView(webView);
-                  webView.loadUrl("https://inacionunesamadeu-sudo.github.io/chatgpt-mocambique/");
+
+                  if (savedInstanceState != null) {
+                      webView.restoreState(savedInstanceState);
+                  } else {
+                      webView.loadUrl(
+                          "https://inacionunesamadeu-sudo.github.io/chatgpt-mocambique/"
+                      );
+                  }
+              }
+
+              @Override
+              protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+                  super.onActivityResult(requestCode, resultCode, data);
+
+                  if (requestCode == FILE_REQUEST && fileCallback != null) {
+                      Uri[] results = WebChromeClient.FileChooserParams.parseResult(
+                          resultCode, data
+                      );
+                      fileCallback.onReceiveValue(results);
+                      fileCallback = null;
+                  }
+              }
+
+              @Override
+              public void onRequestPermissionsResult(
+                      int requestCode, String[] permissions, int[] grantResults) {
+                  super.onRequestPermissionsResult(
+                      requestCode, permissions, grantResults
+                  );
+
+                  if (requestCode == AUDIO_REQUEST && pendingPermission != null) {
+                      if (grantResults.length > 0
+                              && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                          pendingPermission.grant(new String[]{
+                              PermissionRequest.RESOURCE_AUDIO_CAPTURE
+                          });
+                      } else {
+                          pendingPermission.deny();
+                      }
+                      pendingPermission = null;
+                  }
+              }
+
+              @Override
+              protected void onSaveInstanceState(Bundle outState) {
+                  super.onSaveInstanceState(outState);
+                  if (webView != null) {
+                      webView.saveState(outState);
+                  }
               }
 
               @Override
               public void onBackPressed() {
-                  if (webView.canGoBack()) {
+                  if (webView != null && webView.canGoBack()) {
                       webView.goBack();
                   } else {
                       super.onBackPressed();
                   }
               }
+
+              @Override
+              protected void onDestroy() {
+                  if (fileCallback != null) {
+                      fileCallback.onReceiveValue(null);
+                      fileCallback = null;
+                  }
+                  if (webView != null) {
+                      webView.destroy();
+                      webView = null;
+                  }
+                  super.onDestroy();
+              }
           }
           EOF
 
-      - name: Build APK
-        run: gradle assembleDebug
+          gradle wrapper --gradle-version 8.7
 
-      - name: Upload APK
+      - name: Construir APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Verificar APK
+        run: |
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -f "$APK"
+          SIZE=$(stat -c%s "$APK")
+          echo "Tamanho do APK: $SIZE bytes"
+          test "$SIZE" -gt 100000
+
+      - name: Guardar APK
         uses: actions/upload-artifact@v4
         with:
-          name: ChatGPT-Mocambique-APK
+          name: ChatGPT-Mocambique-APK-v10.1
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
