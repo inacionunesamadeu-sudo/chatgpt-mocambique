@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#063b83">
 <title>ChatGPT Moçambique</title>
 
@@ -2647,6 +2648,14 @@ loadHistory();
   };
 })();
 
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch(error => console.error("Falha ao registar Service Worker:", error));
+  });
+}
 </script>
 </body>
 </html>
