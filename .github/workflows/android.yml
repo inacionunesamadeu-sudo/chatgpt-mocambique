@@ -130,8 +130,10 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.speech.tts.TextToSpeech;
           public class MainActivity extends Activity {
-              private WebView webView;
-              private ValueCallback<Uri[]> fileCallback;
+    private WebView webView;
+    private TextToSpeech textToSpeech;
+    private ClipboardManager clipboard;
+    private ValueCallback<Uri[]> fileCallback;
               private PermissionRequest pendingPermission;
               private static final int FILE_REQUEST = 100;
               private static final int AUDIO_REQUEST = 101;
