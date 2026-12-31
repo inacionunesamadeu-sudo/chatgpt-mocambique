@@ -1,0 +1,13 @@
+{
+  "id": "./",
+  "name": "ChatGPT Moçambique",
+  "short_name": "ChatGPT MZ",
+  "description": "Inteligência artificial para Moçambique e para o mundo.",
+  "lang": "pt-MZ",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#063b83",
+  "background_color": "#f2f6fc"
+}
