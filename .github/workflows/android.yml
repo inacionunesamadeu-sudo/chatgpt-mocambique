@@ -126,7 +126,9 @@ jobs:
           import android.webkit.ConsoleMessage;
           import android.webkit.URLUtil;
           import android.widget.Toast;
-
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.speech.tts.TextToSpeech;
           public class MainActivity extends Activity {
               private WebView webView;
               private ValueCallback<Uri[]> fileCallback;
