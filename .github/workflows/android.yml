@@ -1,6 +1,4 @@
-
-name: Construir APK ChatGPT Mocambique
-
+name: ChatGPT-Mocambique-APK-v10.3
 on:
   workflow_dispatch:
   push:
@@ -66,8 +64,8 @@ jobs:
                   applicationId 'mz.inacio.chatgptmocambique'
                   minSdk 23
                   targetSdk 35
-                  versionCode 12
-                  versionName '10.2'
+                  versionCode 13
+versionName '10.3'
               }
           }
           EOF
