@@ -6,12 +6,14 @@ on:
   push:
     paths:
       - '.github/workflows/android.yml'
+
 permissions:
   contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Obter repositorio
@@ -23,7 +25,13 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Configurar Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
       - name: Criar projecto Android
+        shell: bash
         run: |
           mkdir -p app/src/main/java/mz/inacio/chatgptmocambique
 
@@ -35,6 +43,7 @@ jobs:
                   gradlePluginPortal()
               }
           }
+
           dependencyResolutionManagement {
               repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
               repositories {
@@ -42,6 +51,7 @@ jobs:
                   mavenCentral()
               }
           }
+
           rootProject.name = "ChatGPTMocambique"
           include ':app'
           EOF
@@ -65,10 +75,10 @@ jobs:
                   applicationId 'mz.inacio.chatgptmocambique'
                   minSdk 23
                   targetSdk 35
-              versionCode 13
-              versionName '10.3'
+                  versionCode 13
+                  versionName '10.3'
+              }
           }
-      }
           EOF
 
           cat > app/src/main/AndroidManifest.xml <<'EOF'
@@ -96,6 +106,7 @@ jobs:
                           <action android:name="android.intent.action.MAIN"/>
                           <category android:name="android.intent.category.LAUNCHER"/>
                       </intent-filter>
+
                   </activity>
               </application>
           </manifest>
@@ -104,7 +115,7 @@ jobs:
           cat > app/src/main/java/mz/inacio/chatgptmocambique/MainActivity.java <<'EOF'
           package mz.inacio.chatgptmocambique;
 
-                    import android.Manifest;
+          import android.Manifest;
           import android.app.Activity;
           import android.app.DownloadManager;
           import android.content.ClipData;
@@ -133,6 +144,7 @@ jobs:
           import android.webkit.URLUtil;
           import android.widget.Toast;
           import java.io.OutputStream;
+
           public class MainActivity extends Activity {
 
               private WebView webView;
@@ -201,6 +213,7 @@ jobs:
                               }
                           });
                       }
+
                       @JavascriptInterface
                       public boolean guardarFicheiro(
                               String base64,
@@ -261,9 +274,11 @@ jobs:
                               return true;
 
                           } catch (Exception e) {
+                              Log.e("ChatGPTWeb", "Erro ao guardar ficheiro", e);
                               return false;
                           }
                       }
+
                   }, "Android");
 
                   WebSettings settings = webView.getSettings();
@@ -405,6 +420,7 @@ jobs:
                               ).show();
 
                           } catch (Exception e) {
+                              Log.e("ChatGPTWeb", "Erro de download", e);
                               Toast.makeText(
                                   this,
                                   "Erro ao transferir ficheiro.",
@@ -516,12 +532,9 @@ jobs:
           }
           EOF
 
-          gradle wrapper --gradle-version 8.7
-
       - name: Construir APK
         run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          gradle --no-daemon assembleDebug
 
       - name: Verificar APK
         run: |
