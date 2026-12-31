@@ -105,19 +105,22 @@ jobs:
           cat > app/src/main/java/mz/inacio/chatgptmocambique/MainActivity.java <<'EOF'
           package mz.inacio.chatgptmocambique;
 
-          import android.Manifest;
+                    import android.Manifest;
           import android.app.Activity;
           import android.app.DownloadManager;
           import android.content.ClipData;
           import android.content.ClipboardManager;
           import android.content.Context;
           import android.content.Intent;
+          import android.content.ContentValues;
           import android.content.pm.PackageManager;
           import android.net.Uri;
           import android.os.Bundle;
           import android.os.Environment;
           import android.speech.tts.TextToSpeech;
           import android.util.Log;
+          import android.util.Base64;
+          import android.provider.MediaStore;
           import android.webkit.CookieManager;
           import android.webkit.DownloadListener;
           import android.webkit.JavascriptInterface;
@@ -130,11 +133,7 @@ jobs:
           import android.webkit.ConsoleMessage;
           import android.webkit.URLUtil;
           import android.widget.Toast;
-import android.content.ContentValues;
-
-import android.provider.MediaStore;
-import android.util.Base64;
-import java.io.OutputStream;
+          import java.io.OutputStream;
           public class MainActivity extends Activity {
 
               private WebView webView;
