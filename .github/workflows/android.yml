@@ -131,8 +131,7 @@ jobs:
           import android.webkit.URLUtil;
           import android.widget.Toast;
 import android.content.ContentValues;
-import android.net.Uri;
-import android.os.Environment;
+
 import android.provider.MediaStore;
 import android.util.Base64;
 import java.io.OutputStream;
