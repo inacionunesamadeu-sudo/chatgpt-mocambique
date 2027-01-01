@@ -126,6 +126,7 @@ jobs:
           import android.content.pm.PackageManager;
           import android.net.Uri;
           import android.os.Bundle;
+          import android.os.Build;
           import android.os.Environment;
           import android.speech.tts.TextToSpeech;
           import android.util.Log;
@@ -214,6 +215,7 @@ jobs:
                           });
                       }
 
+                      // GUARDAR IMAGENS, PDF E WORD
                       @JavascriptInterface
                       public boolean guardarFicheiro(
                               String base64,
@@ -224,10 +226,19 @@ jobs:
 
                           try {
                               if (base64 == null || base64.isEmpty()
-                                      || nome == null || nome.isEmpty()
+                                      || nome == null || nome.trim().isEmpty()
                                       || mimeType == null || mimeType.isEmpty()) {
                                   return false;
                               }
+
+                              if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                                  Log.e("ChatGPTWeb", "Android inferior à versão 10.");
+                                  return false;
+                              }
+
+                              String nomeSeguro = nome
+                                  .replace("/", "_")
+                                  .replace("\\", "_");
 
                               byte[] bytes = Base64.decode(
                                   base64,
@@ -242,7 +253,7 @@ jobs:
 
                               values.put(
                                   MediaStore.MediaColumns.DISPLAY_NAME,
-                                  nome
+                                  nomeSeguro
                               );
 
                               values.put(
@@ -260,58 +271,65 @@ jobs:
                                   1
                               );
 
-                              uri = MainActivity.this
-                                  .getContentResolver()
-                                  .insert(
-                                      MediaStore.Downloads.EXTERNAL_CONTENT_URI,
-                                      values
-                                  );
+                              android.content.ContentResolver resolver =
+                                  MainActivity.this.getContentResolver();
+
+                              uri = resolver.insert(
+                                  MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                                  values
+                              );
 
                               if (uri == null) {
-                                  return false;
+                                  throw new Exception(
+                                      "Não foi possível criar o ficheiro."
+                                  );
                               }
 
                               try (OutputStream out =
-                                  MainActivity.this
-                                  .getContentResolver()
-                                  .openOutputStream(uri)) {
+                                  resolver.openOutputStream(uri, "w")) {
 
                                   if (out == null) {
-                                      MainActivity.this
-                                          .getContentResolver()
-                                          .delete(uri, null, null);
-                                      return false;
+                                      throw new Exception(
+                                          "Não foi possível abrir o ficheiro."
+                                      );
                                   }
 
                                   out.write(bytes);
                                   out.flush();
                               }
 
-                              ContentValues done = new ContentValues();
+                              ContentValues concluido = new ContentValues();
 
-                              done.put(
+                              concluido.put(
                                   MediaStore.MediaColumns.IS_PENDING,
                                   0
                               );
 
-                              int atualizados = MainActivity.this
-                                  .getContentResolver()
-                                  .update(uri, done, null, null);
+                              int resultado = resolver.update(
+                                  uri,
+                                  concluido,
+                                  null,
+                                  null
+                              );
 
-                              if (atualizados <= 0) {
-                                  MainActivity.this
-                                      .getContentResolver()
-                                      .delete(uri, null, null);
-                                  return false;
+                              if (resultado <= 0) {
+                                  throw new Exception(
+                                      "Não foi possível finalizar o ficheiro."
+                                  );
                               }
+
+                              Log.d(
+                                  "ChatGPTWeb",
+                                  "Ficheiro guardado: " + nomeSeguro
+                              );
 
                               return true;
 
-                          } catch (Exception e) {
+                          } catch (Throwable e) {
 
                               Log.e(
                                   "ChatGPTWeb",
-                                  "Falha ao guardar documento: " + nome,
+                                  "Erro ao guardar ficheiro: " + nome,
                                   e
                               );
 
@@ -320,11 +338,11 @@ jobs:
                                       MainActivity.this
                                           .getContentResolver()
                                           .delete(uri, null, null);
-                                  } catch (Exception ignored) {
+                                  } catch (Throwable limpeza) {
                                       Log.e(
                                           "ChatGPTWeb",
-                                          "Falha ao limpar ficheiro",
-                                          ignored
+                                          "Erro ao limpar ficheiro.",
+                                          limpeza
                                       );
                                   }
                               }
