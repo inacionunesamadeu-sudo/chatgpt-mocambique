@@ -959,13 +959,56 @@ function mostrarImagemEditada(blob){
  guardar.style.padding = "12px";
  guardar.style.borderRadius = "8px";
 
- guardar.onclick = ()=>{
-  const novaJanela = window.open(url,"_blank");
+ guardar.onclick = async ()=>{
+  try{
+    const tipo = blob.type || "image/png";
+    const extensao = tipo.includes("jpeg") ? "jpg" : "png";
+    const nome = "imagem-chatgpt-mocambique-" +
+      Date.now() + "." + extensao;
 
-  if(!novaJanela){
-   alert("O Chrome bloqueou a abertura. Permite janelas pop-up para este site.");
+    if(
+      window.Android &&
+      typeof window.Android.guardarFicheiro === "function"
+    ){
+      const base64 = await new Promise((resolve,reject)=>{
+        const reader = new FileReader();
+
+        reader.onload = ()=>{
+          resolve(String(reader.result).split(",")[1]);
+        };
+
+        reader.onerror = ()=>reject(
+          new Error("Falha ao preparar a imagem.")
+        );
+
+        reader.readAsDataURL(blob);
+      });
+
+      const guardado = window.Android.guardarFicheiro(
+        base64,
+        nome,
+        tipo
+      );
+
+      if(guardado === false){
+        throw new Error("O Android não conseguiu guardar a imagem.");
+      }
+
+      alert("Imagem guardada no telefone!");
+      return;
+    }
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = nome;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+  }catch(error){
+    alert("Erro ao guardar imagem: " + error.message);
   }
- };
+};
 
  area.appendChild(guardar);
  messages.appendChild(area);
