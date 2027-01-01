@@ -1325,18 +1325,7 @@ async function descarregarDocumento(blob, nome, sufixo = "_EDITADO") {
    reader.readAsDataURL(blob);
   });
 
-  let guardado = false;
-
-try {
- guardado = window.Android.guardarFicheiro(
-  base64,
-  filename,
-  mimeType
- );
-} catch (erro) {
- alert("ERRO ANDROID: " + String(erro));
- throw erro;
-}
+  const guardado = window.Android.guardarFicheiro(
    base64,
    filename,
    mimeType
